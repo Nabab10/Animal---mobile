@@ -1,35 +1,89 @@
+import { UserAvatar } from '@/components/UserAvatar';
+import { MaterialIcons } from '@expo/vector-icons';
+import { HStack } from '@gluestack-ui/themed';
 import { Tabs } from 'expo-router';
-import React from 'react';
 
-import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Colors } from '@/constants/theme';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-
+export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
-        headerShown: false,
-        tabBarButton: HapticTab,
-      }}>
+        headerShown: true,
+        tabBarActiveTintColor: '#3b82f6',
+        tabBarInactiveTintColor: '#9ca3af',
+        tabBarStyle: {
+          borderTopWidth: 1,
+          borderTopColor: '#e5e7eb',
+          paddingTop: 8,
+          paddingBottom: 8,
+          height: 60,
+        },
+        headerStyle: {
+          backgroundColor: '#fff',
+          elevation: 0,
+          shadowOpacity: 0,
+          borderBottomWidth: 1,
+          borderBottomColor: '#e5e7eb',
+        },
+        headerTitleStyle: {
+          fontWeight: '600',
+        },
+      }}
+    >
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Home',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          title: 'Accueil',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="home" size={size} color={color} />
+          ),
+          headerTitle: 'Bovin Mobile',
+          headerRight: () => (
+            <HStack space="md" alignItems="center" pr="$4">
+              <UserAvatar size="sm" />
+            </HStack>
+          ),
         }}
       />
       <Tabs.Screen
-        name="explore"
+        name="ferme"
         options={{
-          title: 'Explore',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          title: 'Fermes',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="agriculture" size={size} color={color} />
+          ),
+          headerRight: () => (
+            <HStack space="md" alignItems="center" pr="$4">
+              <UserAvatar size="sm" />
+            </HStack>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="event"
+        options={{
+          title: 'Événements',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="event" size={size} color={color} />
+          ),
+          headerRight: () => (
+            <HStack space="md" alignItems="center" pr="$4">
+              <UserAvatar size="sm" />
+            </HStack>
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profil',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name="person" size={size} color={color} />
+          ),
+          headerShown: false,
         }}
       />
     </Tabs>
   );
 }
+
+
