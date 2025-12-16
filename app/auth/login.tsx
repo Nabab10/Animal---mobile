@@ -1,6 +1,5 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
-import { LoginCredentials } from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
   Box,
@@ -27,19 +26,19 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const { login, networkStatus } = useAuth();
+  const networkStatus = 'online'; // simulation du réseau en ligne
   const toast = useToast();
   const router = useRouter();
+  const { login } = useAuth(); // <-- Utiliser login du contexte
 
   const handleLogin = async () => {
-   
     const identifier = mode === 'email' ? email.trim() : phone.trim();
-    
+
     if (!identifier) {
       toast.show({
         title: 'Champ requis',
-        description: mode === 'email' 
-          ? 'Veuillez entrer votre adresse email' 
+        description: mode === 'email'
+          ? 'Veuillez entrer votre adresse email'
           : 'Veuillez entrer votre numéro de téléphone',
         status: 'error',
         duration: 4000,
@@ -88,48 +87,21 @@ export default function Login() {
 
     try {
       setIsLoading(true);
-      const credentials: LoginCredentials = {
-        identifier: identifier.trim(),
-        password: password.trim(),
-        login_type: mode,
-      };
 
-      await login(credentials);
-      
+      await login({ identifier, password }); // <-- Appel du contexte
+
       toast.show({
         title: 'Connexion réussie',
         description: 'Bienvenue !',
         status: 'success',
       });
 
-      router.replace('/');
+      router.replace('/accueil/Accueil'); // redirection après login
     } catch (error: any) {
       console.error('Login error:', error);
-      let errorMessage = 'Une erreur est survenue lors de la connexion';
-      
-      if (error.response) {
-        const data = error.response.data;
-        if (data) {
-          errorMessage = data.message || data.error || data.errors?.email?.[0] || data.errors?.phone?.[0] || data.errors?.password?.[0];
-          if (data.errors && typeof data.errors === 'object') {
-            const firstError = Object.values(data.errors)[0];
-            if (Array.isArray(firstError) && firstError.length > 0) {
-              errorMessage = firstError[0] as string;
-            } else if (typeof firstError === 'string') {
-              errorMessage = firstError;
-            }
-          }
-        } else {
-          errorMessage = `Erreur ${error.response.status}: ${error.response.statusText || 'Erreur serveur'}`;
-        }
-      } else if (error.request) {
-        errorMessage = 'Pas de réponse du serveur. Vérifiez votre connexion internet.';
-      } else if (error.message) {
-        errorMessage = error.message;
-      }
       toast.show({
         title: 'Erreur de connexion',
-        description: errorMessage,
+        description: 'Une erreur est survenue lors de la connexion',
         status: 'error',
         duration: 5000,
       });
@@ -162,7 +134,7 @@ export default function Login() {
               />
             </Box>
             <Heading size="2xl" color="$text900" textAlign="center">
-              Bovin 
+              Bovin
             </Heading>
             <Text size="md" color="$text600" textAlign="center">
               Gérez vos bovins en toute simplicité

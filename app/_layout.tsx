@@ -1,3 +1,4 @@
+import toastConfig from '@/components/ToastConfig';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import '@/global.css';
 import { config } from '@gluestack-ui/config';
@@ -6,7 +7,6 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Toast from 'react-native-toast-message';
-import toastConfig from '@/components/ToastConfig';
 
 function RootLayoutNav() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -16,15 +16,13 @@ function RootLayoutNav() {
   useEffect(() => {
     if (isLoading) return;
 
-    const firstSegment = segments[0] as string | undefined;
+    const firstSegment = segments[0];
     const inAuthGroup = firstSegment === 'auth';
 
     if (!isAuthenticated && !inAuthGroup) {
-      // Redirect to login if not authenticated
       router.replace('/auth/login');
     } else if (isAuthenticated && inAuthGroup) {
-      // Redirect to home if authenticated and trying to access auth pages
-      router.replace('/');
+      router.replace('/accueil/Accueil');
     }
   }, [isAuthenticated, isLoading, segments, router]);
 
