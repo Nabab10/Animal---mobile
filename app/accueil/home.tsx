@@ -1,238 +1,150 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Box, HStack, Text, VStack } from '@gluestack-ui/themed';
-import { Image } from 'react-native';
+import {
+  Box,
+  Button,
+  ButtonText,
+  ScrollView,
+  Text,
+  VStack,
+} from '@gluestack-ui/themed';
+import { useState } from 'react';
 
-export default function Home() {
+import FermeCard, { Ferme } from './components/FermeCard';
+import ImageCarousel from './components/ImageCarousel';
+
+interface HomeProps {
+  onSelectFerme: (ferme: Ferme) => void;
+  onAddFerme?: () => void;
+}
+
+export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
+  // Images pour le carrousel - vous pouvez ajouter plus d'images
+  const carouselImages = [
+    require('../../assets/images/agriculture-elevage-lait-vache-ferme-bovins-veaux-cartoon-douce-l-art-hhmg93_1.jpg'),
+    require('../../assets/images/bovin.png'),
+    // Ajoutez d'autres images ici quand vous en aurez
+    require('../../assets/images/agriculture-elevage-lait-vache-ferme-bovins-veaux-cartoon-douce-l-art-hhmg93_1.jpg'),
+  ];
+
+  // Données de démonstration des fermes - sera remplacé par des appels API
+  const [fermes] = useState<Ferme[]>([
+    {
+      id: '1',
+      nom: 'Ferme du Soleil',
+      localisation: 'Abomey-Calavi, Bénin',
+      nombreBovins: 45,
+      nomUtilisateur: 'Jean Kouassi',
+      image: require('../../assets/images/agriculture-elevage-lait-vache-ferme-bovins-veaux-cartoon-douce-l-art-hhmg93_1.jpg'),
+    },
+    {
+      id: '2',
+      nom: 'Ferme de la Paix',
+      localisation: 'Cotonou, Bénin',
+      nombreBovins: 32,
+      nomUtilisateur: 'Marie Adjovi',
+    },
+    {
+      id: '3',
+      nom: 'Ferme Les Prairies',
+      localisation: 'Porto-Novo, Bénin',
+      nombreBovins: 28,
+      nomUtilisateur: 'Paul Toko',
+    },
+    {
+      id: '4',
+      nom: 'Ferme Agricole SA',
+      localisation: 'Parakou, Bénin',
+      nombreBovins: 67,
+      nomUtilisateur: 'Sophie Gnonlonfoun',
+    },
+    {
+      id: '5',
+      nom: 'Ferme Élevage Moderne',
+      localisation: 'Natitingou, Bénin',
+      nombreBovins: 19,
+      nomUtilisateur: 'Pierre Zinsou',
+    },
+  ]);
+
   return (
-    <Box flex={1} bg="#ffffff" p="$2" flexDirection="column">
-      
-      {/* ===== Image en haut ===== */}
-      <Box mt="$17" mb="$4" alignItems="center">
-  <Image
-    source={require('../../assets/images/agriculture-elevage-lait-vache-ferme-bovins-veaux-cartoon-douce-l-art-hhmg93_1.jpg')}
-    style={{
-      width: '100%',
-      height: 400,
-      borderRadius: 12,
-    }}
-    resizeMode="cover"
-  />
-  <Box
-    position="absolute"
-    bottom={-40}
-    
-    width="100%"
-    alignItems="center"
-  >
-    <Text
-      fontSize={28}
-      fontWeight="$bold"
-      color="#151515ff"
-      textAlign="center"
-      style={{
-        textShadowColor: 'rgba(0,0,0,0.6)',
-        textShadowOffset: { width: 0, height: 2 },
-        textShadowRadius: 4,
-      }}
-    >
-      GESTION DES BOVINS
-    </Text>
-  </Box>
+    <Box flex={1} bg="$background0">
+      {/* Carrousel d'images */}
+      <ImageCarousel images={carouselImages} autoPlayInterval={4000} />
 
-</Box>
-      
-      <Box flex={1} justifyContent="flex-end">
-        
-        <HStack gap="$2" p="$2" justifyContent="center">
-          <Box
-            w={80}
-            h={80}
-            bg="#f0f0f0ff"
-            borderRadius="$lg"
-            borderWidth={1}
-            borderColor="#ccc"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <VStack space="$1" alignItems="center">
-              <Text fontSize={20} fontWeight={'$bold'}>60</Text>
-              <Text fontWeight={600} fontStyle='italic' fontSize={13} textAlign="center">
-                Nombre{'\n'}d'animal
-              </Text>
-            </VStack>
+      {/* Liste des fermes */}
+      <ScrollView flex={1} px="$4" py="$4">
+        <VStack space="sm">
+          {/* En-tête de section */}
+          <Box mb="sm">
+            <Text size="xl" fontWeight="$bold" color="$text900" mb="$1">
+              Fermes disponibles
+            </Text>
+            <Text size="sm" color="$text600">
+              Sélectionnez une ferme pour voir les détails des bovins
+            </Text>
           </Box>
 
-          <Box
-            w={80}
-            h={80}
-            bg="#f0f0f0"
-            borderRadius="$lg"
-            borderWidth={1}
-            borderColor="#ccc"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <VStack space="$1" alignItems="center">
-              <Text fontSize={20} fontWeight={'$bold'}>300</Text>
-              <Text fontWeight="$bold" fontWeight={600} fontStyle='italic' fontSize={13} textAlign="center">
-                Animaux{'\n'}malades
-              </Text>
-            </VStack>
-          </Box>
-
-          <Box
-            w={80}
-            h={80}
-            bg="#f0f0f0"
-            borderRadius="$lg"
-            borderWidth={1}
-            borderColor="#ccc"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <VStack space="$1" alignItems="center">
-              <Text fontSize={20} fontWeight={'$bold'}>40</Text>
-              <Text fontWeight="$bold" fontWeight={600} fontStyle='italic' fontSize={13} textAlign="center">
-                Animaux en{'\n'}gestation
-              </Text>
-            </VStack>
-          </Box>
-
-          <Box
-            w={80}
-            h={80}
-            bg="#f0f0f0"
-            borderRadius="$lg"
-            borderWidth={1}
-            borderColor="#ccc"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <VStack space="$1" alignItems="center">
-              <Text fontSize={20} fontWeight={'$bold'} color='black'>10</Text>
-              <Text fontWeight="$bold" fontWeight={600} fontStyle='italic' fontSize={13} textAlign="center">
-                Troupeaux{'\n'}supervisés
-              </Text>
-            </VStack>
-          </Box>
-        </HStack>
-        {/* ===== Section icônes ===== */}
-        <HStack justifyContent="space-around" mb="$3">
-          <VStack alignItems="center" space="$1">
+          {/* Liste des cartes de fermes */}
+          {fermes.length === 0 ? (
             <Box
-              w={56}
-              h={56}
-              bg="#003380"
-              borderRadius={9999}
+              bg="$white"
+              borderRadius="$lg"
+              p="$8"
               alignItems="center"
-              justifyContent="center"
+              borderWidth={1}
+              borderColor="$coolGray200"
+              mt="md"
             >
-              <MaterialIcons name="pets" size={23} color="#fff" />
-            </Box>
-            <Text fontSize={14} fontWeight="$medium">Animaux</Text>
-          </VStack>
-
-          <VStack alignItems="center" space="$1">
-            <Box
-              w={56}
-              h={56}
-              bg="#e94b35"
-              borderRadius={9999}
-              alignItems="center"
-              justifyContent="center"
-            >
-              <MaterialIcons name="health-and-safety" size={26} color="#fff" />
-            </Box>
-            <Text fontSize={14} fontWeight="$medium">Santés</Text>
-          </VStack>
-
-          <VStack alignItems="center" space="$1">
-            <Box
-              w={56}
-              h={56}
-              bg="#f2b600"
-              borderRadius={9999}
-              alignItems="center"
-              justifyContent="center"
-            >
-              <MaterialIcons name="email" size={23} color="#fff" />
-            </Box>
-            <Text fontSize={14} fontWeight="$medium">Delcom</Text>
-          </VStack>
-
-          <VStack alignItems="center" space="$1">
-            <Box
-              w={56}
-              h={56}
-              bg="#3b9448"
-              borderRadius={9999}
-              alignItems="center"
-              justifyContent="center"
-            >
-              <MaterialIcons name="notifications" size={23} color="#fff" />
-            </Box>
-            <Text fontSize={14} fontWeight="$medium">Alertes</Text>
-          </VStack>
-        </HStack>
-
-        {/* ===== Cartes ===== */}
-        <HStack gap="$3" justifyContent="center">
-          <Box
-            w={119}
-            h={100}
-            bg="#f0f0f0"
-            borderRadius="$lg"
-            borderWidth={1}
-            borderColor="#ccc"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <VStack space="$1" alignItems="center">
-              <MaterialIcons name="pets" size={40} color="#003380" />
-              <Text fontWeight="$bold" fontSize={13} textAlign="center">
-                Ajouter un{'\n'}animal
+              <MaterialIcons name="agriculture" size={48} color="#ccc" />
+              <Text mt="$4" size="md" color="$text600" textAlign="center" mb="$4">
+                Aucune ferme disponible
               </Text>
-            </VStack>
-          </Box>
-
-          <Box
-            w={119}
-            h={100}
-            bg="#f0f0f0"
-            borderRadius="$lg"
-            borderWidth={1}
-            borderColor="#ccc"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <VStack space="$1" alignItems="center">
-              <MaterialIcons name="event-note" size={40} color="#003380" />
-              <Text fontWeight="$bold" fontSize={13} textAlign="center">
-                Enregistrer{'\n'}un événement
-              </Text>
-            </VStack>
-          </Box>
-
-          <Box
-            w={119}
-            h={100}
-            bg="#f0f0f0"
-            borderRadius="$lg"
-            borderWidth={1}
-            borderColor="#ccc"
-            alignItems="center"
-            justifyContent="center"
-          >
-            <VStack space="$1" alignItems="center">
-              <MaterialIcons name="insert-chart" size={40} color="#003380" />
-              <Text fontWeight="$bold" fontSize={13} textAlign="center">
-                Performance{'\n'}zootechniques
-              </Text>
-            </VStack>
-          </Box>
-        </HStack>
-
-      </Box>
+              {onAddFerme && (
+                <Button size="md" bg="$primary600" onPress={onAddFerme}>
+                  <MaterialIcons name="add" size={20} color="#fff" />
+                  <ButtonText ml="$2">Ajouter une ferme</ButtonText>
+                </Button>
+              )}
+            </Box>
+          ) : (
+            <>
+              {fermes.map((ferme) => (
+                <FermeCard
+                  key={ferme.id}
+                  ferme={ferme}
+                  onPress={onSelectFerme}
+                />
+              ))}
+              {/* Bouton ajouter à la fin de la liste */}
+              {onAddFerme && (
+                <Box
+                  bg="$white"
+                  borderRadius="$lg"
+                  p="$4"
+                  mt="$2"
+                  borderWidth={1}
+                  borderColor="$coolGray200"
+                  borderStyle="dashed"
+                >
+                  <Button
+                    size="md"
+                    variant="outline"
+                    borderColor="$primary600"
+                    bg="transparent"
+                    onPress={onAddFerme}
+                    w="100%"
+                  >
+                    <MaterialIcons name="add-circle-outline" size={24} color="#003380" />
+                    <ButtonText ml="$2" color="$primary600" fontWeight="$semibold">
+                      Ajouter une nouvelle ferme
+                    </ButtonText>
+                  </Button>
+                </Box>
+              )}
+            </>
+          )}
+        </VStack>
+      </ScrollView>
     </Box>
   );
 }

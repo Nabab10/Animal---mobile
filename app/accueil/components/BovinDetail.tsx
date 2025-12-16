@@ -1,0 +1,359 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import {
+  Box,
+  Divider,
+  HStack,
+  Pressable,
+  ScrollView,
+  Text,
+  VStack,
+} from '@gluestack-ui/themed';
+
+import { Bovin } from './FermeDetail';
+
+interface BovinDetailProps {
+  bovin: Bovin;
+  onBack: () => void;
+}
+
+export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
+  const getStatutColor = (statut: Bovin['statut']) => {
+    switch (statut) {
+      case 'sain':
+        return '$green600';
+      case 'malade':
+        return '$red600';
+      case 'gestation':
+        return '$yellow600';
+      default:
+        return '$coolGray600';
+    }
+  };
+
+  const getStatutIcon = (statut: Bovin['statut']): keyof typeof MaterialIcons.glyphMap => {
+    switch (statut) {
+      case 'sain':
+        return 'check-circle';
+      case 'malade':
+        return 'health-and-safety';
+      case 'gestation':
+        return 'pregnant-woman';
+      default:
+        return 'help';
+    }
+  };
+
+  const InfoRow = ({
+    icon,
+    label,
+    value,
+  }: {
+    icon: keyof typeof MaterialIcons.glyphMap;
+    label: string;
+    value: string | number | undefined;
+  }) => (
+    <HStack justifyContent="space-between" alignItems="center" py="$2">
+      <HStack space="$3" alignItems="center" flex={1}>
+        <MaterialIcons name={icon} size={20} color="#666" />
+        <Text size="sm" color="$text600" flex={1}>
+          {label}
+        </Text>
+      </HStack>
+      <Text size="sm" fontWeight="$semibold" color="$text900" flex={1} textAlign="right">
+        {value || 'Non renseigné'}
+      </Text>
+    </HStack>
+  );
+
+  return (
+    <Box flex={1} bg="$background0">
+      {/* En-tête */}
+      <Box bg="$primary600" pt="$12" pb="$6" px="$4">
+        <HStack alignItems="center" space="$3" mb="$4">
+          <Pressable onPress={onBack}>
+            <MaterialIcons name="arrow-back" size={24} color="#fff" />
+          </Pressable>
+          <VStack flex={1}>
+            <Text size="xl" fontWeight="$bold" color="$white">
+              {bovin.nom}
+            </Text>
+            <Text size="sm" color="$white" opacity={0.9} mt="$1">
+              {bovin.numeroIdentification}
+            </Text>
+          </VStack>
+          {/* Badge statut */}
+          <Box
+            bg={getStatutColor(bovin.statut)}
+            px="$3"
+            py="$1.5"
+            borderRadius="$full"
+          >
+            <HStack space="$1" alignItems="center">
+              <MaterialIcons
+                name={getStatutIcon(bovin.statut)}
+                size={16}
+                color="#fff"
+              />
+              <Text size="xs" color="$white" fontWeight="$semibold">
+                {bovin.statut.charAt(0).toUpperCase() + bovin.statut.slice(1)}
+              </Text>
+            </HStack>
+          </Box>
+        </HStack>
+      </Box>
+
+      {/* Contenu défilable */}
+      <ScrollView flex={1} px="$4" py="$4">
+        <VStack space="$4">
+          {/* Informations générales */}
+          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+            <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+              Informations générales
+            </Text>
+            <Divider mb="$3" />
+            <VStack space="$1">
+              <InfoRow
+                icon="tag"
+                label="Numéro d'identification"
+                value={bovin.numeroIdentification}
+              />
+              <Divider />
+              <InfoRow icon="pets" label="Nom" value={bovin.nom} />
+              <Divider />
+              <InfoRow icon="category" label="Race" value={bovin.race} />
+              <Divider />
+              <InfoRow icon="cake" label="Âge" value={`${bovin.age} ans`} />
+              <Divider />
+              <InfoRow
+                icon="event"
+                label="Date de naissance"
+                value={bovin.dateNaissance}
+              />
+              <Divider />
+              <InfoRow
+                icon="wc"
+                label="Sexe"
+                value={bovin.sexe || 'Non renseigné'}
+              />
+              <Divider />
+              <InfoRow
+                icon="scale"
+                label="Poids (kg)"
+                value={bovin.poids ? `${bovin.poids} kg` : undefined}
+              />
+            </VStack>
+          </Box>
+
+          {/* Informations de santé */}
+          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+            <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+              Santé et bien-être
+            </Text>
+            <Divider mb="$3" />
+            <VStack space="$1">
+              <InfoRow
+                icon="health-and-safety"
+                label="Statut de santé"
+                value={bovin.statut.charAt(0).toUpperCase() + bovin.statut.slice(1)}
+              />
+              <Divider />
+              {bovin.maladie && (
+                <>
+                  <InfoRow icon="local-hospital" label="Maladie" value={bovin.maladie} />
+                  <Divider />
+                </>
+              )}
+              {bovin.dateDerniereVaccination && (
+                <>
+                  <InfoRow
+                    icon="vaccines"
+                    label="Dernière vaccination"
+                    value={bovin.dateDerniereVaccination}
+                  />
+                  <Divider />
+                </>
+              )}
+              {bovin.dateProchaineVaccination && (
+                <>
+                  <InfoRow
+                    icon="event-available"
+                    label="Prochaine vaccination"
+                    value={bovin.dateProchaineVaccination}
+                  />
+                  <Divider />
+                </>
+              )}
+              {bovin.medicaments && (
+                <>
+                  <InfoRow
+                    icon="medication"
+                    label="Médicaments en cours"
+                    value={bovin.medicaments}
+                  />
+                  <Divider />
+                </>
+              )}
+            </VStack>
+          </Box>
+
+          {/* Informations reproductives */}
+          {(bovin.statut === 'gestation' ||
+            bovin.dateDerniereInsemination ||
+            bovin.dateAccouchementPrevu ||
+            bovin.nombreVeaux) && (
+            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+                Informations reproductives
+              </Text>
+              <Divider mb="$3" />
+              <VStack space="$1">
+                {bovin.statut === 'gestation' && (
+                  <>
+                    <InfoRow
+                      icon="pregnant-woman"
+                      label="État"
+                      value="En gestation"
+                    />
+                    <Divider />
+                  </>
+                )}
+                {bovin.dateDerniereInsemination && (
+                  <>
+                    <InfoRow
+                      icon="event"
+                      label="Dernière insémination"
+                      value={bovin.dateDerniereInsemination}
+                    />
+                    <Divider />
+                  </>
+                )}
+                {bovin.dateAccouchementPrevu && (
+                  <>
+                    <InfoRow
+                      icon="calendar-today"
+                      label="Date d'accouchement prévu"
+                      value={bovin.dateAccouchementPrevu}
+                    />
+                    <Divider />
+                  </>
+                )}
+                {bovin.nombreVeaux !== undefined && (
+                  <>
+                    <InfoRow
+                      icon="family-restroom"
+                      label="Nombre de veaux"
+                      value={bovin.nombreVeaux}
+                    />
+                  </>
+                )}
+              </VStack>
+            </Box>
+          )}
+
+          {/* Informations nutritionnelles */}
+          {(bovin.regimeAlimentaire || bovin.supplements) && (
+            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+                Nutrition
+              </Text>
+              <Divider mb="$3" />
+              <VStack space="$1">
+                {bovin.regimeAlimentaire && (
+                  <>
+                    <InfoRow
+                      icon="restaurant"
+                      label="Régime alimentaire"
+                      value={bovin.regimeAlimentaire}
+                    />
+                    {bovin.supplements && <Divider />}
+                  </>
+                )}
+                {bovin.supplements && (
+                  <InfoRow
+                    icon="science"
+                    label="Compléments"
+                    value={bovin.supplements}
+                  />
+                )}
+              </VStack>
+            </Box>
+          )}
+
+          {/* Informations de production */}
+          {(bovin.productionLaitiere !== undefined ||
+            bovin.dureeLactation !== undefined) && (
+            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+                Production laitière
+              </Text>
+              <Divider mb="$3" />
+              <VStack space="$1">
+                {bovin.productionLaitiere !== undefined && (
+                  <>
+                    <InfoRow
+                      icon="water-drop"
+                      label="Production laitière (L/jour)"
+                      value={bovin.productionLaitiere}
+                    />
+                    {bovin.dureeLactation !== undefined && <Divider />}
+                  </>
+                )}
+                {bovin.dureeLactation !== undefined && (
+                  <InfoRow
+                    icon="schedule"
+                    label="Durée de lactation (jours)"
+                    value={bovin.dureeLactation}
+                  />
+                )}
+              </VStack>
+            </Box>
+          )}
+
+          {/* Informations supplémentaires */}
+          {(bovin.notes || bovin.dateAcquisition || bovin.origine) && (
+            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+                Informations supplémentaires
+              </Text>
+              <Divider mb="$3" />
+              <VStack space="$1">
+                {bovin.dateAcquisition && (
+                  <>
+                    <InfoRow
+                      icon="shopping-cart"
+                      label="Date d'acquisition"
+                      value={bovin.dateAcquisition}
+                    />
+                    {(bovin.origine || bovin.notes) && <Divider />}
+                  </>
+                )}
+                {bovin.origine && (
+                  <>
+                    <InfoRow icon="location-on" label="Origine" value={bovin.origine} />
+                    {bovin.notes && <Divider />}
+                  </>
+                )}
+                {bovin.notes && (
+                  <Box mt="$2">
+                    <HStack space="$3" alignItems="flex-start">
+                      <MaterialIcons name="note" size={20} color="#666" />
+                      <VStack flex={1}>
+                        <Text size="sm" color="$text600" mb="$1">
+                          Notes
+                        </Text>
+                        <Text size="sm" color="$text900">
+                          {bovin.notes}
+                        </Text>
+                      </VStack>
+                    </HStack>
+                  </Box>
+                )}
+              </VStack>
+            </Box>
+          )}
+        </VStack>
+      </ScrollView>
+    </Box>
+  );
+}
+

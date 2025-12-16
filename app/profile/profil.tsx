@@ -1,7 +1,26 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import { Avatar, Box, Center, Divider, HStack, Icon, Pressable, ScrollView, Text, VStack } from '@gluestack-ui/themed';
+import { useEffect, useState } from 'react';
+import NetInfo from '@react-native-community/netinfo';
 
 export default function Profil() {
+  const [isConnected, setIsConnected] = useState<boolean>(true);
+
+  useEffect(() => {
+    // Vérifier l'état initial de la connexion
+    NetInfo.fetch().then((state) => {
+      setIsConnected(state.isConnected ?? false);
+    });
+
+    // S'abonner aux changements de connexion
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      setIsConnected(state.isConnected ?? false);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
   return (
     <Box flex={1} bg="#ffffff2d">
       {/* En-tête fixe */}
@@ -23,6 +42,33 @@ export default function Profil() {
               <Icon as={MaterialIcons} name="person" color="$white" size={90} />
             </Avatar>
           </Center>
+
+          {/* État de connexion */}
+          <Box
+            bg={isConnected ? '$success50' : '$warning50'}
+            borderRadius="$md"
+            p="$4"
+            borderWidth={1}
+            borderColor={isConnected ? '$success300' : '$warning300'}
+          >
+            <HStack space="md" alignItems="center">
+              <MaterialIcons
+                name={isConnected ? 'wifi' : 'wifi-off'}
+                size={24}
+                color={isConnected ? '#10b981' : '#f59e0b'}
+              />
+              <VStack flex={1}>
+                <Text fontWeight="$bold" color={isConnected ? '$success700' : '$warning700'}>
+                  {isConnected ? 'En ligne' : 'Hors ligne'}
+                </Text>
+                <Text size="sm" color={isConnected ? '$success600' : '$warning600'}>
+                  {isConnected
+                    ? 'Vous êtes connecté à Internet'
+                    : 'Aucune connexion Internet détectée'}
+                </Text>
+              </VStack>
+            </HStack>
+          </Box>
 
           {/* Informations utilisateur */}
           <Box bg="$white" borderRadius="$md" p="$4" borderWidth="$1" borderColor="$coolGray200">

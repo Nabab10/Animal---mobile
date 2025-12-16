@@ -38,6 +38,18 @@
             "backgroundColor": "#000000"
           }
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Cette application a besoin d'accéder à votre localisation pour enregistrer l'emplacement de votre ferme."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cette application a besoin d'accéder à votre caméra pour scanner les codes QR d'identification des bovins."
+        }
       ]
     ],
     "experiments": {

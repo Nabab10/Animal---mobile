@@ -8,20 +8,118 @@ import {
 } from '@gluestack-ui/themed';
 import { useState } from 'react';
 
+import AjoutBovin from '../bovin/AjoutBovin';
 import Bovin from '../bovin/bovin';
 import Paramètres from '../parametre/parametre';
 import Profil from '../profile/profil';
+import AjoutFerme from './components/AjoutFerme';
+import BovinDetail from './components/BovinDetail';
+import FermeDetail, { Bovin as BovinType } from './components/FermeDetail';
+import { Ferme } from './components/FermeCard';
 import Home from './home';
 
 type TabType = 'home' | 'bovin' | 'profil' | 'ajoutbovin';
+type ViewType = 'home' | 'fermeDetail' | 'ajoutBovin' | 'bovinDetail' | 'ajoutFerme';
 
 export default function Accueil() {
   const [activeTab, setActiveTab] = useState<TabType>('home');
+  const [currentView, setCurrentView] = useState<ViewType>('home');
+  const [selectedFerme, setSelectedFerme] = useState<Ferme | null>(null);
+  const [selectedBovin, setSelectedBovin] = useState<BovinType | null>(null);
+
+  const handleSelectFerme = (ferme: Ferme) => {
+    setSelectedFerme(ferme);
+    setCurrentView('fermeDetail');
+  };
+
+  const handleBackToHome = () => {
+    setCurrentView('home');
+    setSelectedFerme(null);
+  };
+
+  const handleAddBovin = (ferme: Ferme) => {
+    setSelectedFerme(ferme);
+    setCurrentView('ajoutBovin');
+  };
+
+  const handleBovinAdded = () => {
+    // Retourner aux détails de la ferme après ajout
+    if (selectedFerme) {
+      setCurrentView('fermeDetail');
+    }
+  };
+
+  const handleSelectBovin = (bovin: BovinType) => {
+    setSelectedBovin(bovin);
+    setCurrentView('bovinDetail');
+  };
+
+  const handleBackFromBovinDetail = () => {
+    setCurrentView('fermeDetail');
+    setSelectedBovin(null);
+  };
+
+  const handleAddFerme = () => {
+    setCurrentView('ajoutFerme');
+  };
+
+  const handleFermeAdded = () => {
+    // Retourner à la liste des fermes après ajout
+    setCurrentView('home');
+  };
 
   const renderContent = () => {
+    // Si on est sur la vue "home" du tab, afficher les différentes sous-vues
+    if (activeTab === 'home') {
+      switch (currentView) {
+        case 'home':
+          return (
+            <Home
+              onSelectFerme={handleSelectFerme}
+              onAddFerme={handleAddFerme}
+            />
+          );
+        case 'ajoutFerme':
+          return (
+            <AjoutFerme onBack={() => setCurrentView('home')} onSuccess={handleFermeAdded} />
+          );
+        case 'fermeDetail':
+          return selectedFerme ? (
+            <FermeDetail
+              ferme={selectedFerme}
+              onBack={handleBackToHome}
+              onAddBovin={handleAddBovin}
+              onSelectBovin={handleSelectBovin}
+            />
+          ) : (
+            <Home onSelectFerme={handleSelectFerme} />
+          );
+        case 'ajoutBovin':
+          return selectedFerme ? (
+            <AjoutBovin
+              ferme={selectedFerme}
+              onBack={() => setCurrentView('fermeDetail')}
+              onSuccess={handleBovinAdded}
+            />
+          ) : (
+            <Home onSelectFerme={handleSelectFerme} />
+          );
+        case 'bovinDetail':
+          return selectedBovin ? (
+            <BovinDetail
+              bovin={selectedBovin}
+              onBack={handleBackFromBovinDetail}
+            />
+          ) : (
+            <Home onSelectFerme={handleSelectFerme} />
+          );
+        default:
+          return <Home onSelectFerme={handleSelectFerme} />;
+      }
+    }
+
+    // Pour les autres tabs, comportement normal
     switch (activeTab) {
-      case 'home':
-        return <Home />;
       case 'bovin':
         return <Bovin />;
       case 'profil':
@@ -30,6 +128,16 @@ export default function Accueil() {
         return <Paramètres />;
       default:
         return null;
+    }
+  };
+
+  const handleTabChange = (tab: TabType) => {
+    setActiveTab(tab);
+    // Réinitialiser la vue quand on change de tab
+    if (tab === 'home') {
+      setCurrentView('home');
+      setSelectedFerme(null);
+      setSelectedBovin(null);
     }
   };
 
@@ -45,7 +153,7 @@ export default function Accueil() {
     const isActive = activeTab === value;
 
     return (
-      <Pressable flex={1} onPress={() => setActiveTab(value)}>
+      <Pressable flex={1} onPress={() => handleTabChange(value)}>
         <VStack alignItems="center" space="xs">
           <MaterialIcons
             name={icon}
@@ -73,10 +181,7 @@ export default function Accueil() {
       <Box
         bg="$primary600"
         px="$2"
-        py="$3" 
-       
-        
-        
+        py="$3"
         shadowOpacity={0.05}
         shadowRadius={10}
         elevation={2}
@@ -84,7 +189,6 @@ export default function Accueil() {
         <HStack justifyContent="space-between">
           <TabItem label="Home" icon="home" value="home" />
           <TabItem label="Bovins" icon="pets" value="bovin" />
-          <TabItem label="AjoutBovin" icon="person" value="ajoutbovin" />
           <TabItem label="Profil" icon="person" value="profil" />
         </HStack>
       </Box>
