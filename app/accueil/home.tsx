@@ -20,10 +20,10 @@ interface HomeProps {
 export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
   // Images pour le carrousel - vous pouvez ajouter plus d'images
   const carouselImages = [
-    require('../../assets/images/agriculture-elevage-lait-vache-ferme-bovins-veaux-cartoon-douce-l-art-hhmg93_1.jpg'),
-    require('../../assets/images/bovin.png'),
+    require('../../assets/images/AdobeStock_116017899_CS.jpg'),
+    require('../../assets/images/fiches_broutard-1000x562.jpeg'),
     // Ajoutez d'autres images ici quand vous en aurez
-    require('../../assets/images/agriculture-elevage-lait-vache-ferme-bovins-veaux-cartoon-douce-l-art-hhmg93_1.jpg'),
+    require('../../assets/images/images.jpeg'),
   ];
 
   // Données de démonstration des fermes - sera remplacé par des appels API
@@ -34,7 +34,7 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       localisation: 'Abomey-Calavi, Bénin',
       nombreBovins: 45,
       nomUtilisateur: 'Jean Kouassi',
-      image: require('../../assets/images/agriculture-elevage-lait-vache-ferme-bovins-veaux-cartoon-douce-l-art-hhmg93_1.jpg'),
+      image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
     },
     {
       id: '2',
@@ -42,6 +42,8 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       localisation: 'Cotonou, Bénin',
       nombreBovins: 32,
       nomUtilisateur: 'Marie Adjovi',
+      image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
+
     },
     {
       id: '3',
@@ -49,6 +51,8 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       localisation: 'Porto-Novo, Bénin',
       nombreBovins: 28,
       nomUtilisateur: 'Paul Toko',
+      image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
+
     },
     {
       id: '4',
@@ -56,6 +60,8 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       localisation: 'Parakou, Bénin',
       nombreBovins: 67,
       nomUtilisateur: 'Sophie Gnonlonfoun',
+      image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
+
     },
     {
       id: '5',
@@ -63,6 +69,8 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       localisation: 'Natitingou, Bénin',
       nombreBovins: 19,
       nomUtilisateur: 'Pierre Zinsou',
+      image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
+
     },
   ]);
 
