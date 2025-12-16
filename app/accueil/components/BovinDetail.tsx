@@ -1,15 +1,36 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import {
   Box,
+  Button,
+  ButtonText,
   Divider,
   HStack,
+  Input,
+  InputField,
   Pressable,
   ScrollView,
   Text,
   VStack,
 } from '@gluestack-ui/themed';
+import { useState } from 'react';
 
 import { Bovin } from './FermeDetail';
+
+type TypeEvenement =
+  | 'Naissance'
+  | 'Vente'
+  | 'Achat'
+  | 'Mort'
+  | 'Abattage'
+  | 'Transfert'
+  | 'Autre';
+
+interface Evenement {
+  id: string;
+  type: TypeEvenement;
+  date: string;
+  description?: string;
+}
 
 interface BovinDetailProps {
   bovin: Bovin;
@@ -17,6 +38,98 @@ interface BovinDetailProps {
 }
 
 export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
+  const [showAddEvent, setShowAddEvent] = useState(false);
+  const [nouvelEvenement, setNouvelEvenement] = useState<{
+    type: TypeEvenement | '';
+    date: string;
+    description: string;
+  }>({
+    type: '',
+    date: new Date().toISOString().split('T')[0],
+    description: '',
+  });
+
+  // Données de démonstration - sera remplacé par des appels API
+  const [evenements] = useState<Evenement[]>([
+    {
+      id: '1',
+      type: 'Naissance',
+      date: '2021-01-15',
+      description: 'Naissance à la ferme',
+    },
+    {
+      id: '2',
+      type: 'Vaccination',
+      date: '2024-01-10',
+      description: 'Vaccination annuelle',
+    },
+  ]);
+
+  const typesEvenements: TypeEvenement[] = [
+    'Naissance',
+    'Vente',
+    'Achat',
+    'Mort',
+    'Abattage',
+    'Transfert',
+    'Autre',
+  ];
+
+  const getEventIcon = (type: TypeEvenement): keyof typeof MaterialIcons.glyphMap => {
+    switch (type) {
+      case 'Naissance':
+        return 'child-care';
+      case 'Vente':
+        return 'attach-money';
+      case 'Achat':
+        return 'shopping-cart';
+      case 'Mort':
+        return 'cancel';
+      case 'Abattage':
+        return 'delete';
+      case 'Transfert':
+        return 'swap-horiz';
+      default:
+        return 'event';
+    }
+  };
+
+  const getEventColor = (type: TypeEvenement) => {
+    switch (type) {
+      case 'Naissance':
+        return '$green600';
+      case 'Vente':
+        return '$blue600';
+      case 'Achat':
+        return '$purple600';
+      case 'Mort':
+        return '$red600';
+      case 'Abattage':
+        return '$red800';
+      case 'Transfert':
+        return '$orange600';
+      default:
+        return '$coolGray600';
+    }
+  };
+
+  const handleAddEvent = () => {
+    if (nouvelEvenement.type && nouvelEvenement.date) {
+      // Ici, vous ajouterez l'appel API plus tard
+      console.log('Nouvel événement:', {
+        bovinId: bovin.id,
+        ...nouvelEvenement,
+      });
+      // Réinitialiser le formulaire
+      setNouvelEvenement({
+        type: '',
+        date: new Date().toISOString().split('T')[0],
+        description: '',
+      });
+      setShowAddEvent(false);
+    }
+  };
+
   const getStatutColor = (statut: Bovin['statut']) => {
     switch (statut) {
       case 'sain':
@@ -351,6 +464,183 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
               </VStack>
             </Box>
           )}
+
+          {/* Section Événements */}
+          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+            <HStack justifyContent="space-between" alignItems="center" mb="$3">
+              <Text size="lg" fontWeight="$bold" color="$text900">
+                Événements
+              </Text>
+              <Button
+                size="sm"
+                bg="$primary600"
+                onPress={() => setShowAddEvent(!showAddEvent)}
+              >
+                <MaterialIcons name={showAddEvent ? 'close' : 'add'} size={18} color="#fff" />
+                <ButtonText ml="sm">
+                  {showAddEvent ? 'Annuler' : 'Ajouter'}
+                </ButtonText>
+              </Button>
+            </HStack>
+            <Divider mb="$3" />
+
+            {/* Formulaire d'ajout d'événement */}
+            {showAddEvent && (
+              <Box
+                bg="$coolGray50"
+                borderRadius="$md"
+                p="$4"
+                mb="$4"
+                borderWidth={1}
+                borderColor="$coolGray200"
+              >
+                <VStack space="md">
+                  <VStack space="sm">
+                    <Text size="sm" fontWeight="$semibold" color="$text900">
+                      Type d'événement *
+                    </Text>
+                    <Box flexDirection="row" flexWrap="wrap" gap="sm">
+                      {typesEvenements.map((type) => (
+                        <Pressable
+                          key={type}
+                          onPress={() =>
+                            setNouvelEvenement((prev) => ({ ...prev, type }))
+                          }
+                        >
+                          <Box
+                            bg={
+                              nouvelEvenement.type === type
+                                ? '$primary600'
+                                : '$white'
+                            }
+                            px="$3"
+                            py="$2"
+                            borderRadius="$md"
+                            borderWidth={1}
+                            borderColor={
+                              nouvelEvenement.type === type
+                                ? '$primary600'
+                                : '$coolGray300'
+                            }
+                          >
+                            <Text
+                              color={
+                                nouvelEvenement.type === type
+                                  ? '$white'
+                                  : '$text900'
+                              }
+                              fontWeight="$medium"
+                              size="sm"
+                            >
+                              {type}
+                            </Text>
+                          </Box>
+                        </Pressable>
+                      ))}
+                    </Box>
+                  </VStack>
+
+                  <VStack space="sm">
+                    <Text size="sm" fontWeight="$semibold" color="$text900">
+                      Date *
+                    </Text>
+                    <Input variant="outline" size="md">
+                      <InputField
+                        placeholder="YYYY-MM-DD"
+                        value={nouvelEvenement.date}
+                        onChangeText={(value) =>
+                          setNouvelEvenement((prev) => ({ ...prev, date: value }))
+                        }
+                      />
+                    </Input>
+                  </VStack>
+
+                  <VStack space="sm">
+                    <Text size="sm" fontWeight="$semibold" color="$text900">
+                      Description
+                      <Text size="xs" color="$text500"> (optionnel)</Text>
+                    </Text>
+                    <Input variant="outline" size="md">
+                      <InputField
+                        placeholder="Ajouter une description..."
+                        value={nouvelEvenement.description}
+                        onChangeText={(value) =>
+                          setNouvelEvenement((prev) => ({
+                            ...prev,
+                            description: value,
+                          }))
+                        }
+                        multiline
+                        numberOfLines={3}
+                      />
+                    </Input>
+                  </VStack>
+
+                  <Button size="md" bg="$primary600" onPress={handleAddEvent}>
+                    <MaterialIcons name="save" size={18} color="#fff" />
+                    <ButtonText ml="sm">Enregistrer l'événement</ButtonText>
+                  </Button>
+                </VStack>
+              </Box>
+            )}
+
+            {/* Historique des événements */}
+            <VStack space="sm">
+              {evenements.length === 0 ? (
+                <Box
+                  p="$4"
+                  alignItems="center"
+                  bg="$coolGray50"
+                  borderRadius="$md"
+                >
+                  <MaterialIcons name="event-busy" size={32} color="#999" />
+                  <Text size="sm" color="$text600" mt="$2" textAlign="center">
+                    Aucun événement enregistré
+                  </Text>
+                </Box>
+              ) : (
+                evenements.map((evenement) => (
+                  <Box
+                    key={evenement.id}
+                    bg="$coolGray50"
+                    borderRadius="$md"
+                    p="$3"
+                    borderWidth={1}
+                    borderColor="$coolGray200"
+                  >
+                    <HStack space="md" alignItems="center">
+                      <Box
+                        bg={`${getEventColor(evenement.type)}20`}
+                        p="$2"
+                        borderRadius="$full"
+                      >
+                        <MaterialIcons
+                          name={getEventIcon(evenement.type)}
+                          size={20}
+                          color={getEventColor(evenement.type).replace('$', '#')}
+                        />
+                      </Box>
+                      <VStack flex={1} space="xs">
+                        <HStack justifyContent="space-between" alignItems="center">
+                          <Text size="sm" fontWeight="$semibold" color="$text900">
+                            {evenement.type}
+                          </Text>
+                          <Text size="xs" color="$text600">
+                            {evenement.date}
+                          </Text>
+                        </HStack>
+                        {evenement.description && (
+                          <Text size="xs" color="$text600">
+                            {evenement.description}
+                          </Text>
+                        )}
+                      </VStack>
+                    </HStack>
+                  </Box>
+                ))
+              )}
+            </VStack>
+          </Box>
         </VStack>
       </ScrollView>
     </Box>

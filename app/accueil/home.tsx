@@ -22,7 +22,6 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
   const carouselImages = [
     require('../../assets/images/AdobeStock_116017899_CS.jpg'),
     require('../../assets/images/fiches_broutard-1000x562.jpeg'),
-    // Ajoutez d'autres images ici quand vous en aurez
     require('../../assets/images/images.jpeg'),
   ];
 
@@ -43,7 +42,6 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       nombreBovins: 32,
       nomUtilisateur: 'Marie Adjovi',
       image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
-
     },
     {
       id: '3',
@@ -52,7 +50,6 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       nombreBovins: 28,
       nomUtilisateur: 'Paul Toko',
       image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
-
     },
     {
       id: '4',
@@ -61,7 +58,6 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       nombreBovins: 67,
       nomUtilisateur: 'Sophie Gnonlonfoun',
       image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
-
     },
     {
       id: '5',
@@ -70,7 +66,6 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       nombreBovins: 19,
       nomUtilisateur: 'Pierre Zinsou',
       image: require('../../assets/images/collection-dessins-animaux-ferme_29190-5072.jpg'),
-
     },
   ]);
 
@@ -83,7 +78,7 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
       <ScrollView flex={1} px="$4" py="$4">
         <VStack space="sm">
           {/* En-tête de section */}
-          <Box mb="sm">
+          <Box mb="$2">
             <Text size="xl" fontWeight="$bold" color="$text900" mb="$1">
               Fermes disponibles
             </Text>
@@ -101,55 +96,31 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
               alignItems="center"
               borderWidth={1}
               borderColor="$coolGray200"
-              mt="md"
+              mt="$4"
             >
               <MaterialIcons name="agriculture" size={48} color="#ccc" />
-              <Text mt="$4" size="md" color="$text600" textAlign="center" mb="$4">
+              <Text mt="$4" size="md" color="$text600" textAlign="center">
                 Aucune ferme disponible
               </Text>
-              {onAddFerme && (
-                <Button size="md" bg="$primary600" onPress={onAddFerme}>
-                  <MaterialIcons name="add" size={20} color="#fff" />
-                  <ButtonText ml="$2">Ajouter une ferme</ButtonText>
-                </Button>
-              )}
             </Box>
           ) : (
-            <>
-              {fermes.map((ferme) => (
-                <FermeCard
-                  key={ferme.id}
-                  ferme={ferme}
-                  onPress={onSelectFerme}
-                />
-              ))}
-              {/* Bouton ajouter à la fin de la liste */}
-              {onAddFerme && (
-                <Box
-                  bg="$white"
-                  borderRadius="$lg"
-                  p="$4"
-                  mt="$2"
-                  borderWidth={1}
-                  borderColor="$coolGray200"
-                  borderStyle="dashed"
-                >
-                  <Button
-                    size="md"
-                    variant="outline"
-                    borderColor="$primary600"
-                    bg="transparent"
-                    onPress={onAddFerme}
-                    w="100%"
-                  >
-                    <MaterialIcons name="add-circle-outline" size={24} color="#003380" />
-                    <ButtonText ml="$2" color="$primary600" fontWeight="$semibold">
-                      Ajouter une nouvelle ferme
-                    </ButtonText>
-                  </Button>
-                </Box>
-              )}
-            </>
+            fermes.map((ferme) => (
+              <FermeCard
+                key={ferme.id}
+                ferme={ferme}
+                onPress={onSelectFerme}
+              />
+            ))
+          )}
+
+          {/* Bouton Ajouter une ferme - En bas */}
+          {onAddFerme && (
+            <Box mt="$4" mb="$4">
+              <Button size="md" bg="$primary600" onPress={onAddFerme} w="100%">
+                <MaterialIcons name="add" size={20} color="#fff" />
+                <ButtonText ml="$2">Ajouter une ferme</ButtonText>
+              </Button>
+            </Box>
           )}
         </VStack>
       </ScrollView>

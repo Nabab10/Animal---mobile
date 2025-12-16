@@ -9,8 +9,9 @@ import {
   Text,
   VStack,
 } from '@gluestack-ui/themed';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
+import PieChart from './PieChart';
 import { Ferme } from './FermeCard';
 
 export interface Bovin {
@@ -159,41 +160,6 @@ export default function FermeDetail({
           </VStack>
         </HStack>
 
-        {/* Statistiques */}
-        <HStack space="$4" justifyContent="space-around">
-          <VStack alignItems="center">
-            <Text size="2xl" fontWeight="$bold" color="$white">
-              {bovins.length}
-            </Text>
-            <Text size="xs" color="$white" opacity={0.9}>
-              Total bovins
-            </Text>
-          </VStack>
-          <VStack alignItems="center">
-            <Text size="2xl" fontWeight="$bold" color="$white">
-              {bovins.filter((b) => b.statut === 'sain').length}
-            </Text>
-            <Text size="xs" color="$white" opacity={0.9}>
-              Sains
-            </Text>
-          </VStack>
-          <VStack alignItems="center">
-            <Text size="2xl" fontWeight="$bold" color="$white">
-              {bovins.filter((b) => b.statut === 'gestation').length}
-            </Text>
-            <Text size="xs" color="$white" opacity={0.9}>
-              Gestation
-            </Text>
-          </VStack>
-          <VStack alignItems="center">
-            <Text size="2xl" fontWeight="$bold" color="$white">
-              {bovins.filter((b) => b.statut === 'malade').length}
-            </Text>
-            <Text size="xs" color="$white" opacity={0.9}>
-              Malades
-            </Text>
-          </VStack>
-        </HStack>
       </Box>
 
       {/* Liste des bovins */}
@@ -306,6 +272,46 @@ export default function FermeDetail({
               </Box>
               </Pressable>
             ))
+          )}
+
+          {/* Graphique circulaire des statistiques - En bas comme demandé */}
+          {bovins.length > 0 && (
+            <Box
+              bg="$white"
+              borderRadius="$lg"
+              p="$4"
+              mt="md"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="md" textAlign="center">
+                Statistiques du troupeau
+              </Text>
+              <PieChart
+                data={useMemo(
+                  () => [
+                    {
+                      label: 'Sains',
+                      value: bovins.filter((b) => b.statut === 'sain').length,
+                      color: '#10b981', // green-600
+                    },
+                    {
+                      label: 'En gestation',
+                      value: bovins.filter((b) => b.statut === 'gestation')
+                        .length,
+                      color: '#f59e0b', // yellow-600
+                    },
+                    {
+                      label: 'Malades',
+                      value: bovins.filter((b) => b.statut === 'malade').length,
+                      color: '#ef4444', // red-600
+                    },
+                  ],
+                  [bovins]
+                )}
+                size={220}
+              />
+            </Box>
           )}
         </VStack>
       </ScrollView>
