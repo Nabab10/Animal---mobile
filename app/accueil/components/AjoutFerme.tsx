@@ -312,6 +312,7 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
             )}
           </VStack>
 
+
           {/* Coordonnées GPS (grisées, remplies automatiquement) */}
           {formData.latitude && formData.longitude && (
             <Box bg="$coolGray50" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
