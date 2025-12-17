@@ -1,7 +1,7 @@
 import { authService } from '@/services/api';
 import { networkService } from '@/services/network';
 import { storage } from '@/services/storage';
-import { LoginCredentials, NetworkStatus, User } from '@/types';
+import { AuthLoginResult, AuthResponse, LoginCredentials, NetworkStatus, User } from '@/types';
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
 interface AuthContextType {
@@ -9,7 +9,8 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   networkStatus: NetworkStatus;
-  login: (credentials: LoginCredentials) => Promise<void>;
+  login: (credentials: LoginCredentials) => Promise<AuthLoginResult>;
+  applyAuthSession: (auth: AuthResponse) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -34,17 +35,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const storedUser = await storage.getUserData();
         const token = await storage.getAuthToken();
-
         if (storedUser && token) {
           setUser(storedUser);
           
           // Try to refresh user if online
           if (networkStatus === 'online') {
             try {
-              const freshUser = await authService.getCurrentUser();
+              const freshUser = await authService.getCurrentUser(token);
               setUser(freshUser);
             } catch (error) {
-              // If refresh fails, use stored user
               console.log('Could not refresh user, using stored data');
             }
           }
@@ -55,31 +54,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       }
     };
-
     loadUser();
   }, [networkStatus]);
 
-  const login = useCallback(async (credentials: LoginCredentials) => {
-    try {
-      setIsLoading(true);
-      const response = await authService.login(credentials);
-      setUser(response.user);
-    } catch (error: any) {
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
+  const applyAuthSession = useCallback(async (auth: AuthResponse) => {
+    setUser(auth.user);
+    await Promise.all([
+      storage.setAuthToken(auth.token),
+      storage.setUserData(auth.user),
+      auth.refresh_token ? storage.setRefreshToken(auth.refresh_token) : Promise.resolve(),
+    ]);
   }, []);
+
+  const login = useCallback(
+    async (credentials: LoginCredentials): Promise<AuthLoginResult> => {
+      setIsLoading(true);
+      try {
+        const response = await authService.login(credentials);
+        if (response.token && response.user && response.success) {
+          await applyAuthSession({ token: response.token, user: response.user });
+        }
+        return response;
+      } catch (error: any) {
+        throw error;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [applyAuthSession],
+  );
 
   const logout = useCallback(async () => {
     try {
       setIsLoading(true);
-      await authService.logout();
+      const token = await storage.getAuthToken();
+      await authService.logout(token ?? undefined);
       setUser(null);
+      await storage.clearAuth();
     } catch (error) {
       console.error('Logout error:', error);
       // Clear local state even if API call fails
       setUser(null);
+      await storage.clearAuth();
     } finally {
       setIsLoading(false);
     }
@@ -88,8 +104,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refreshUser = useCallback(async () => {
     if (networkStatus === 'online') {
       try {
-        const freshUser = await authService.getCurrentUser();
+        const token = await storage.getAuthToken();
+        if (!token) return;
+        const freshUser = await authService.getCurrentUser(token);
         setUser(freshUser);
+        await storage.setUserData(freshUser);
       } catch (error) {
         console.error('Error refreshing user:', error);
       }
@@ -102,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     isAuthenticated: !!user,
     networkStatus,
     login,
+    applyAuthSession,
     logout,
     refreshUser,
   };

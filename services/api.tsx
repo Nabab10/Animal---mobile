@@ -1,44 +1,91 @@
-import { LoginCredentials } from '@/types';
+import { AuthLoginResult, AuthResponse, LoginCredentials } from '@/types';
+import axios, { AxiosError } from 'axios';
+import { storage } from './storage';
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ;
+
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    Accept: 'application/json',
+    'Content-Type': 'application/json',
+  },
+});
+
+async function request<T>(
+  path: string,
+  options: {
+    method?: HttpMethod;
+    body?: any;
+    token?: string | null;
+  } = {},
+): Promise<T> {
+  const { method = 'GET', body, token } = options;
+  try {
+    const response = await api.request<T>({
+      url: path,
+      method,
+      data: body,
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    return response.data;
+  } catch (err) {
+    const error = err as AxiosError<any>;
+    const status = error.response?.status;
+    const data = error.response?.data;
+    const message = data?.message || data?.error || error.message || 'Erreur réseau';
+    const wrapped: any = new Error(message);
+    wrapped.status = status;
+    wrapped.data = data;
+    throw wrapped;
+  }
+}
 
 export const authService = {
-  // Simulation d'une connexion
-  async login(credentials: LoginCredentials): Promise<{ user: any; token: string }> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        // Retourne un "token" et des infos utilisateur fictives
-        resolve({
-          token: 'fake-token-123',
-          user: {
-            id: 1,
-            name: 'Utilisateur Test',
-            email: credentials.identifier.includes('@')
-              ? credentials.identifier
-              : 'test@example.com',
-          },
-        });
-      }, 1000); // simule le délai d'une requête
+
+  async login(credentials: LoginCredentials): Promise<AuthLoginResult> {
+    return request<AuthLoginResult>('/login', {
+      method: 'POST',
+      body: credentials,
+    });
+  },
+  
+  async verifyCode({
+    verification_token,
+    code,
+  }: {
+    verification_token: string;
+    code: string;
+  }): Promise<AuthResponse & { success: boolean; message?: string }> {
+    return request('/verify-code', {
+      method: 'POST',
+      body: { verification_token, code },
     });
   },
 
-  // Simulation d'une déconnexion
-  async logout(): Promise<void> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve();
-      }, 500);
+  async resendCode(verification_token: string): Promise<{ success: boolean; message?: string }> {
+    return request('/resend-code', {
+      method: 'POST',
+      body: { verification_token },
     });
   },
 
-  // Simulation de récupération de l'utilisateur courant
-  async getCurrentUser(): Promise<any> {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve({
-          id: 1,
-          name: 'Utilisateur Test',
-          email: 'test@example.com',
-        });
-      }, 500);
+  async getCurrentUser(token?: string | null): Promise<AuthResponse['user']> {
+    const authToken = token ?? (await storage.getAuthToken());
+    return request<{ success: boolean; user: AuthResponse['user'] }>('/me', {
+      method: 'GET',
+      token: authToken ?? undefined,
+    }).then((r) => r.user);
+  },
+
+  async logout(token?: string | null): Promise<void> {
+    const authToken = token ?? (await storage.getAuthToken());
+    if (!authToken) return;
+    await request('/logout', {
+      method: 'POST',
+      token: authToken,
     });
   },
 };

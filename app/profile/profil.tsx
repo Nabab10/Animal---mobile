@@ -1,11 +1,14 @@
+import { useAuth } from '@/contexts/AuthContext';
 import { MaterialIcons } from '@expo/vector-icons';
 import { Avatar, Box, Center, Divider, HStack, Pressable, ScrollView, Text, VStack } from '@gluestack-ui/themed';
 import NetInfo from '@react-native-community/netinfo';
 import { useEffect, useState } from 'react';
 
 export default function Profil() {
+  const { user, refreshUser, logout } = useAuth();
   const [isConnected, setIsConnected] = useState<boolean>(true);
   const [showAbout, setShowAbout] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   useEffect(() => {
     // Vérifier l'état initial de la connexion
@@ -22,6 +25,18 @@ export default function Profil() {
       unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    const syncUser = async () => {
+      setIsRefreshing(true);
+      try {
+        await refreshUser();
+      } finally {
+        setIsRefreshing(false);
+      }
+    };
+    syncUser();
+  }, [refreshUser]);
   if (showAbout) {
     return (
       <Box flex={1} bg="$background0">
@@ -84,6 +99,14 @@ export default function Profil() {
     );
   }
 
+  const displayName =
+    user?.prenom || user?.nom
+      ? `${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim()
+      : user?.name || 'Utilisateur';
+  const displayEmail = user?.email || 'Email non renseigné';
+  const displayPhone = user?.telephone || user?.phone || 'Téléphone non renseigné';
+  const displayRoles = user?.roles?.length ? user.roles.join(', ') : 'Rôle non renseigné';
+
   return (
     <Box flex={1} bg="#ffffff2d">
       {/* En-tête fixe */}
@@ -102,6 +125,10 @@ export default function Profil() {
             <Avatar bg="$blueGray500" size="2xl" borderRadius="$full" my="$4">
               <MaterialIcons name="person" color="#fff" size={72} />
             </Avatar>
+            <Text mt="$2" size="md" color="$text700">{displayName}</Text>
+            {isRefreshing && (
+              <Text size="xs" color="$text500">Mise à jour...</Text>
+            )}
           </Center>
 
           {/* État de connexion */}
@@ -137,28 +164,28 @@ export default function Profil() {
               <Text fontWeight="$bold" color="$primary700" size="lg">Nom</Text>
               <HStack space="sm" alignItems="center">
                 <MaterialIcons name="person" size={20} color="#000" />
-                <Text color="$text600">Gilles Zinsou</Text>
+                <Text color="$text600">{displayName}</Text>
               </HStack>
               <Divider />
 
               <Text fontWeight="$bold" color="$primary700" size="lg">Email</Text>
               <HStack space="sm" alignItems="center">
                 <MaterialIcons name="email" size={20} color="#000" />
-                <Text color="$text600">gilleszinsou529@gmail.com</Text>
+                <Text color="$text600">{displayEmail}</Text>
               </HStack>
               <Divider />
 
               <Text fontWeight="$bold" color="$primary700" size="lg">Téléphone</Text>
               <HStack space="sm" alignItems="center">
                 <MaterialIcons name="phone" size={20} color="#000" />
-                <Text color="$text600">+229 0157918646</Text>
+                <Text color="$text600">{displayPhone}</Text>
               </HStack>
               <Divider />
 
               <Text fontWeight="$bold" color="$primary700" size="lg">Rôle</Text>
               <HStack space="sm" alignItems="center">
                 <MaterialIcons name="work" size={20} color="#000" />
-                <Text color="$text600">Eleveur ou Technicien</Text>
+                <Text color="$text600">{displayRoles}</Text>
               </HStack>
             </VStack>
           </Box>
@@ -176,7 +203,7 @@ export default function Profil() {
                 </HStack>
               </Pressable>
               <Divider />
-              <Pressable>
+              <Pressable onPress={logout}>
                 <HStack justifyContent="space-between" alignItems="center">
                   <HStack space="md" alignItems="center">
                     <MaterialIcons name="logout" size={20} color="#ef4444" />

@@ -16,7 +16,7 @@ import {
 } from '@gluestack-ui/themed';
 import { Image as ExpoImage } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export default function Login() {
   const [mode, setMode] = useState<'email' | 'phone'>('email');
@@ -25,13 +25,29 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [step, setStep] = useState<'login' | 'verify'>('login');
+  const [verificationToken, setVerificationToken] = useState('');
+  const [maskedEmail, setMaskedEmail] = useState('');
 
-  const networkStatus = 'online'; // simulation du réseau en ligne
   const toast = useToast();
   const router = useRouter();
-  const { login } = useAuth(); // <-- Utiliser login du contexte
+  const { login, networkStatus } = useAuth();
+
+  useEffect(() => {
+    if (step === 'verify') {
+      // Redirige vers l'écran OTP dédié avec les infos nécessaires
+      router.replace({
+        pathname: '/auth/otp',
+        params: {
+          token: verificationToken,
+          email: maskedEmail,
+        },
+      });
+    }
+  }, [step, router, verificationToken, maskedEmail]);
 
   const handleLogin = async () => {
+   
     const identifier = mode === 'email' ? email.trim() : phone.trim();
 
     if (!identifier) {
@@ -84,31 +100,52 @@ export default function Login() {
       });
       return;
     }
-
     try {
       setIsLoading(true);
-
-      await login({ identifier, password }); // <-- Appel du contexte
-
-      toast.show({
-        title: 'Connexion réussie',
-        description: 'Bienvenue !',
-        status: 'success',
-      });
-
-      router.replace('/accueil/Accueil'); // redirection après login
+      const result = await login({ identifier, password, login_type: mode });
+      if (result.requires_verification) {
+        setVerificationToken(result.verification_token ?? '');
+        setMaskedEmail(result.email ?? '');
+        setStep('verify');
+        toast.show({
+          title: 'Code envoyé',
+          description: result.message || 'Un code a été envoyé par email',
+          status: 'info',
+          duration: 5000,
+        });
+        return;
+      }
+      if (result.token && result.user) {
+        toast.show({
+          title: 'Connexion réussie',
+          description: 'Bienvenue !',
+          status: 'success',
+        });
+        router.replace('/accueil/Accueil');
+      }
     } catch (error: any) {
-      console.error('Login error:', error);
+      console.log(error);
       toast.show({
         title: 'Erreur de connexion',
-        description: 'Une erreur est survenue lors de la connexion',
+        description: error?.data?.message || error?.message || 'Une erreur est survenue lors de la connexion',
         status: 'error',
-        duration: 5000,
+        duration: 2000,
       });
     } finally {
       setIsLoading(false);
     }
   };
+
+  if (step === 'verify') {
+    return (
+      <Box flex={1} bg="$background0" alignItems="center" justifyContent="center">
+        <VStack space="sm" alignItems="center">
+          <Spinner size="large" color="$primary600" />
+          <Text color="$text700">Redirection vers la vérification OTP...</Text>
+        </VStack>
+      </Box>
+    );
+  }
 
   return (
     <Box flex={1} bg="$background0" px="$6" alignItems="center" justifyContent="center">

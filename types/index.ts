@@ -1,9 +1,13 @@
 export interface User {
   id: number;
-  name: string;
-  email: string;
-  phone?: string;
-  avatar?: string;
+  name?: string;
+  nom?: string;
+  prenom?: string;
+  email: string | null;
+  telephone?: string | null;
+  phone?: string; // compat
+  avatar?: string | null;
+  roles?: string[];
   created_at?: string;
   updated_at?: string;
 }
@@ -12,6 +16,17 @@ export interface AuthResponse {
   user: User;
   token: string;
   refresh_token?: string;
+}
+
+export interface AuthLoginResult {
+  success: boolean;
+  message?: string;
+  requires_verification?: boolean;
+  verification_token?: string;
+  email?: string;
+  token?: string;
+  token_type?: string;
+  user?: User;
 }
 
 export interface LoginCredentials {
