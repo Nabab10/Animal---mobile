@@ -9,8 +9,6 @@ import {
 import { useState } from 'react';
 
 import AjoutBovin from '../bovin/AjoutBovin';
-import Bovin from '../bovin/bovin';
-import Paramètres from '../parametre/parametre';
 import Profil from '../profile/profil';
 import AjoutFerme from './components/AjoutFerme';
 import BovinDetail from './components/BovinDetail';
@@ -18,7 +16,7 @@ import FermeDetail, { Bovin as BovinType } from './components/FermeDetail';
 import { Ferme } from './components/FermeCard';
 import Home from './home';
 
-type TabType = 'home' | 'bovin' | 'profil' | 'ajoutbovin';
+type TabType = 'home' | 'profil';
 type ViewType = 'home' | 'fermeDetail' | 'ajoutBovin' | 'bovinDetail' | 'ajoutFerme';
 
 export default function Accueil() {
@@ -119,16 +117,7 @@ export default function Accueil() {
     }
 
     // Pour les autres tabs, comportement normal
-    switch (activeTab) {
-      case 'bovin':
-        return <Bovin />;
-      case 'profil':
-        return <Profil />;
-      case 'ajoutbovin':
-        return <Paramètres />;
-      default:
-        return null;
-    }
+    return activeTab === 'profil' ? <Profil /> : null;
   };
 
   const handleTabChange = (tab: TabType) => {
@@ -188,7 +177,6 @@ export default function Accueil() {
       >
         <HStack justifyContent="space-between">
           <TabItem label="Home" icon="home" value="home" />
-          <TabItem label="Bovins" icon="pets" value="bovin" />
           <TabItem label="Profil" icon="person" value="profil" />
         </HStack>
       </Box>

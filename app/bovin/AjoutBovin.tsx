@@ -3,11 +3,22 @@ import {
   Box,
   Button,
   ButtonText,
+  ChevronDownIcon,
   HStack,
   Input,
   InputField,
   Pressable,
   ScrollView,
+  Select,
+  SelectBackdrop,
+  SelectContent,
+  SelectDragIndicator,
+  SelectDragIndicatorWrapper,
+  SelectIcon,
+  SelectInput,
+  SelectItem,
+  SelectPortal,
+  SelectTrigger,
   Text,
   VStack,
 } from '@gluestack-ui/themed';
@@ -49,6 +60,21 @@ export default function AjoutBovin({
     'Autre',
   ];
 
+  const calculateAge = (dateStr: string) => {
+    const [year, month, day] = dateStr.split('-').map(Number);
+    if (!year || !month || !day) return '';
+    const birthDate = new Date(year, month - 1, day);
+    if (Number.isNaN(birthDate.getTime())) return '';
+
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+      age--;
+    }
+    return age > 0 ? age.toString() : '';
+  };
+
   const handleQRScan = (data: string) => {
     setFormData((prev) => ({ ...prev, numeroIdentification: data }));
     setShowScanner(false);
@@ -62,11 +88,7 @@ export default function AjoutBovin({
     }
 
     if (!formData.numeroIdentification.trim()) {
-      newErrors.numeroIdentification = 'Le numéro d\'identification est requis';
-    }
-
-    if (!formData.age || parseInt(formData.age) <= 0) {
-      newErrors.age = 'L\'âge doit être valide';
+      newErrors.numeroIdentification = 'Le numéro d’identification est requis';
     }
 
     if (!formData.race.trim()) {
@@ -75,6 +97,11 @@ export default function AjoutBovin({
 
     if (!formData.dateNaissance.trim()) {
       newErrors.dateNaissance = 'La date de naissance est requise';
+    } else {
+      const ageNumber = parseInt(formData.age, 10);
+      if (!ageNumber || ageNumber <= 0) {
+        newErrors.age = 'L’âge calculé est invalide';
+      }
     }
 
     setErrors(newErrors);
@@ -94,9 +121,18 @@ export default function AjoutBovin({
   };
 
   const updateField = (field: string, value: string) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    setFormData((prev) => {
+      if (field === 'dateNaissance') {
+        const computedAge = calculateAge(value);
+        return { ...prev, dateNaissance: value, age: computedAge };
+      }
+      return { ...prev, [field]: value };
+    });
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+    if (field === 'dateNaissance' && errors.age) {
+      setErrors((prev) => ({ ...prev, age: '' }));
     }
   };
 
@@ -114,7 +150,7 @@ export default function AjoutBovin({
     <Box flex={1} bg="$background0">
       {/* En-tête */}
       <Box bg="$primary600" pt="$12" pb="$4" px="$4">
-        <HStack alignItems="center" space="$3">
+        <HStack alignItems="center" space="md">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </Pressable>
@@ -130,23 +166,23 @@ export default function AjoutBovin({
       </Box>
 
       {/* Formulaire */}
-      <ScrollView flex={1} px="$4" py="$4">
-        <VStack space="$4">
+      <ScrollView flex={1} px="$2">
+        <VStack space="lg">
           {/* Section Informations générales */}
-          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+          <Box  borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
             <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
               Informations générales
             </Text>
 
-            <VStack space="$4">
+            <VStack space="lg">
               {/* Nom */}
-              <VStack space="$2">
+              <VStack space="sm">
                 <Text size="sm" fontWeight="$semibold" color="$text900">
                   Nom du bovin *
                 </Text>
                 <Input
                   variant="outline"
-                  size="md"
+                  size="lg"
                   isInvalid={!!errors.nom}
                   borderColor={errors.nom ? '$error500' : '$coolGray300'}
                 >
@@ -164,10 +200,10 @@ export default function AjoutBovin({
               </VStack>
 
               {/* Numéro d'identification avec scanner QR */}
-              <VStack space="$2">
+              <VStack space="sm">
                 <HStack justifyContent="space-between" alignItems="center">
                   <Text size="sm" fontWeight="$semibold" color="$text900">
-                    Numéro d'identification *
+                    Numéro d’identification *
                   </Text>
                   <Button
                     size="sm"
@@ -184,7 +220,7 @@ export default function AjoutBovin({
                 </HStack>
                 <Input
                   variant="outline"
-                  size="md"
+                  size="lg"
                   isInvalid={!!errors.numeroIdentification}
                   borderColor={
                     errors.numeroIdentification ? '$error500' : '$coolGray300'
@@ -206,45 +242,42 @@ export default function AjoutBovin({
               </VStack>
 
               {/* Race */}
-              <VStack space="$2">
+              <VStack space="sm">
                 <Text size="sm" fontWeight="$semibold" color="$text900">
                   Race *
                 </Text>
-                <Box
-                  flexDirection="row"
-                  flexWrap="wrap"
-                  gap="$2"
+                <Select
+                  selectedValue={formData.race}
+                  onValueChange={(value) => updateField('race', value)}
+                  isInvalid={!!errors.race}
                 >
-                  {races.map((race) => (
-                    <Pressable
-                      key={race}
-                      onPress={() => updateField('race', race)}
+                  <SelectTrigger>
+                    <HStack
+                      alignItems="center"
+                      justifyContent="space-between"
+                      px="$3"
+                      py="$3"
+                      borderRadius="$md"
+                      borderWidth={1}
+                      borderColor={errors.race ? '$error500' : '$coolGray300'}
+                      bg="$white"
                     >
-                      <Box
-                        bg={
-                          formData.race === race ? '$primary600' : '$coolGray100'
-                        }
-                        px="$4"
-                        py="$2"
-                        borderRadius="$md"
-                        borderWidth={1}
-                        borderColor={
-                          formData.race === race
-                            ? '$primary600'
-                            : '$coolGray300'
-                        }
-                      >
-                        <Text
-                          color={formData.race === race ? '$white' : '$text900'}
-                          fontWeight="$medium"
-                          size="sm"
-                        >
-                          {race}
-                        </Text>
-                      </Box>
-                    </Pressable>
-                  ))}
-                </Box>
+                      <SelectInput placeholder="Sélectionnez une race" />
+                  <SelectIcon mr="$2" as={ChevronDownIcon} />
+                    </HStack>
+                  </SelectTrigger>
+                  <SelectPortal>
+                    <SelectBackdrop />
+                    <SelectContent>
+                      <SelectDragIndicatorWrapper>
+                        <SelectDragIndicator />
+                      </SelectDragIndicatorWrapper>
+                      {races.map((race) => (
+                        <SelectItem key={race} label={race} value={race} />
+                      ))}
+                    </SelectContent>
+                  </SelectPortal>
+                </Select>
                 {errors.race && (
                   <Text size="xs" color="$error500">
                     {errors.race}
@@ -255,29 +288,31 @@ export default function AjoutBovin({
           </Box>
 
           {/* Section Détails */}
-          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+          <Box  borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
             <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
               Détails
             </Text>
 
-            <VStack space="$4">
+            <VStack space="lg">
               {/* Age et Date de naissance */}
-              <HStack space="$4">
-                <VStack flex={1} space="$2">
+              <HStack space="md">
+                <VStack flex={1} space="sm">
                   <Text size="sm" fontWeight="$semibold" color="$text900">
                     Âge (années) *
                   </Text>
                   <Input
                     variant="outline"
-                    size="md"
-                    isInvalid={!!errors.age}
-                    borderColor={errors.age ? '$error500' : '$coolGray300'}
+                  size="lg"
+                  isInvalid={!!errors.age}
+                  borderColor={errors.age ? '$error500' : '$coolGray300'}
+                  isDisabled
+                  bg="$coolGray100"
                   >
                     <InputField
-                      placeholder="Ex: 3"
-                      keyboardType="numeric"
-                      value={formData.age}
-                      onChangeText={(value) => updateField('age', value)}
+                    placeholder="Calculé automatiquement"
+                    value={formData.age}
+                    editable={false}
+                    color="$text900"
                     />
                   </Input>
                   {errors.age && (
@@ -288,13 +323,13 @@ export default function AjoutBovin({
                 </VStack>
 
                 {/* Date de naissance */}
-                <VStack flex={1} space="$2">
+                <VStack flex={1} space="sm">
                   <Text size="sm" fontWeight="$semibold" color="$text900">
                     Date de naissance *
                   </Text>
                   <Input
                     variant="outline"
-                    size="md"
+                    size="lg"
                     isInvalid={!!errors.dateNaissance}
                     borderColor={
                       errors.dateNaissance ? '$error500' : '$coolGray300'
@@ -303,6 +338,7 @@ export default function AjoutBovin({
                     <InputField
                       placeholder="YYYY-MM-DD"
                       value={formData.dateNaissance}
+                      keyboardType="numbers-and-punctuation"
                       onChangeText={(value) =>
                         updateField('dateNaissance', value)
                       }
@@ -315,64 +351,6 @@ export default function AjoutBovin({
                   )}
                 </VStack>
               </HStack>
-
-              {/* Statut */}
-              <VStack space="$2">
-                <Text size="sm" fontWeight="$semibold" color="$text900">
-                  Statut de santé
-                </Text>
-                <HStack space="$3">
-                  {(['sain', 'malade', 'gestation'] as const).map((statut) => (
-                    <Pressable
-                      key={statut}
-                      flex={1}
-                      onPress={() => updateField('statut', statut)}
-                    >
-                      <Box
-                        bg={
-                          formData.statut === statut
-                            ? '$primary600'
-                            : '$coolGray100'
-                        }
-                        px="$3"
-                        py="$3"
-                        borderRadius="$md"
-                        borderWidth={1}
-                        borderColor={
-                          formData.statut === statut
-                            ? '$primary600'
-                            : '$coolGray300'
-                        }
-                        alignItems="center"
-                      >
-                        <MaterialIcons
-                          name={
-                            statut === 'sain'
-                              ? 'check-circle'
-                              : statut === 'malade'
-                              ? 'health-and-safety'
-                              : 'pregnant-woman'
-                          }
-                          size={20}
-                          color={
-                            formData.statut === statut ? '#fff' : '#666'
-                          }
-                        />
-                        <Text
-                          color={
-                            formData.statut === statut ? '$white' : '$text900'
-                          }
-                          fontWeight="$medium"
-                          size="sm"
-                          mt="$1"
-                        >
-                          {statut.charAt(0).toUpperCase() + statut.slice(1)}
-                        </Text>
-                      </Box>
-                    </Pressable>
-                  ))}
-                </HStack>
-              </VStack>
             </VStack>
           </Box>
 

@@ -13,7 +13,7 @@ import {
 } from '@gluestack-ui/themed';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import Toast from 'react-native-toast-message';
 
 interface AjoutFermeProps {
   onBack: () => void;
@@ -40,21 +40,20 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    // Demander automatiquement la localisation au chargement
     getCurrentLocation();
   }, []);
 
   const getCurrentLocation = async () => {
     try {
       setLoadingLocation(true);
-
-      // Demander les permissions
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        Alert.alert(
-          'Permission refusée',
-          'La permission d\'accéder à la localisation a été refusée. Vous pouvez remplir manuellement les champs.'
-        );
+        Toast.show({
+          type: 'error',
+          text1: 'Permission refusée',
+          text2:
+            "La permission d'accéder à la localisation a été refusée. Vous pouvez remplir manuellement les champs.",
+        });
         setLoadingLocation(false);
         return;
       }
@@ -65,8 +64,6 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
       });
 
       const { latitude, longitude } = location.coords;
-
-      // Faire une requête de géocodage inversé pour obtenir l'adresse
       const geocodeResult = await Location.reverseGeocodeAsync({
         latitude,
         longitude,
@@ -74,7 +71,6 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
 
       if (geocodeResult && geocodeResult.length > 0) {
         const address = geocodeResult[0];
-
         setFormData((prev) => ({
           ...prev,
           latitude: latitude.toString(),
@@ -82,7 +78,6 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
           commune: address.district || address.subregion || '',
           departement: address.region || '',
           ville: address.city || address.name || '',
-          // Construire la localisation complète
         }));
       } else {
         setFormData((prev) => ({
@@ -93,10 +88,12 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
       }
     } catch (error) {
       console.error('Erreur lors de la récupération de la localisation:', error);
-      Alert.alert(
-        'Erreur',
-        'Impossible de récupérer votre localisation. Veuillez remplir les champs manuellement.'
-      );
+      Toast.show({
+        type: 'error',
+        text1: 'Erreur localisation',
+        text2:
+          'Impossible de récupérer votre localisation. Veuillez remplir les champs manuellement.',
+      });
     } finally {
       setLoadingLocation(false);
     }
@@ -136,7 +133,6 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
     if (validateForm()) {
       const localisation = `${formData.commune}, ${formData.ville}, ${formData.departement}`;
 
-      // Ici, vous ajouterez l'appel API plus tard
       console.log('Données de la ferme:', {
         ...formData,
         localisation,
@@ -159,7 +155,7 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
     <Box flex={1} bg="$background0">
       {/* En-tête */}
       <Box bg="$primary600" pt="$12" pb="$4" px="$4">
-        <HStack alignItems="center" space="$3">
+        <HStack alignItems="center" space="md">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </Pressable>
@@ -176,7 +172,7 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
 
       {/* Formulaire */}
       <ScrollView flex={1} px="$4" py="$4">
-        <VStack space="$4">
+        <VStack space="lg">
           {/* Bouton de localisation GPS */}
           <Box
             bg="$white"
@@ -217,13 +213,13 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
           </Box>
 
           {/* Nom de la ferme */}
-          <VStack space="$2">
-            <Text size="sm" fontWeight="$semibold" color="$text900">
+          <VStack space="sm" mt="$4">
+            <Text size="md" fontWeight="$semibold" color="$text900">
               Nom de la ferme *
             </Text>
             <Input
               variant="outline"
-              size="md"
+              size="lg"
               isInvalid={!!errors.nom}
               borderColor={errors.nom ? '$error500' : '$coolGray300'}
             >
@@ -241,13 +237,13 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
           </VStack>
 
           {/* Commune */}
-          <VStack space="$2">
+          <VStack space="sm">
             <Text size="sm" fontWeight="$semibold" color="$text900">
               Commune *
             </Text>
             <Input
               variant="outline"
-              size="md"
+              size="lg"
               isInvalid={!!errors.commune}
               borderColor={errors.commune ? '$error500' : '$coolGray300'}
             >
@@ -265,13 +261,13 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
           </VStack>
 
           {/* Ville */}
-          <VStack space="$2">
+          <VStack space="sm">
             <Text size="sm" fontWeight="$semibold" color="$text900">
               Ville *
             </Text>
             <Input
               variant="outline"
-              size="md"
+              size="lg"
               isInvalid={!!errors.ville}
               borderColor={errors.ville ? '$error500' : '$coolGray300'}
             >
@@ -289,13 +285,13 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
           </VStack>
 
           {/* Département */}
-          <VStack space="$2">
+          <VStack space="sm">
             <Text size="sm" fontWeight="$semibold" color="$text900">
               Département *
             </Text>
             <Input
               variant="outline"
-              size="md"
+              size="lg"
               isInvalid={!!errors.departement}
               borderColor={errors.departement ? '$error500' : '$coolGray300'}
             >
@@ -319,12 +315,12 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
               <Text size="sm" fontWeight="$semibold" color="$text900" mb="$3">
                 Coordonnées GPS
               </Text>
-              <HStack space="$4">
-                <VStack flex={1} space="$2">
+              <HStack space="md">
+                <VStack flex={1} space="sm">
                   <Text size="xs" color="$text600">
                     Latitude
                   </Text>
-                  <Input variant="outline" size="md" isDisabled bg="$coolGray100">
+                  <Input variant="outline" size="lg" isDisabled bg="$coolGray100">
                     <InputField
                       value={formData.latitude}
                       editable={false}
@@ -332,11 +328,11 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
                     />
                   </Input>
                 </VStack>
-                <VStack flex={1} space="$2">
+                <VStack flex={1} space="sm">
                   <Text size="xs" color="$text600">
                     Longitude
                   </Text>
-                  <Input variant="outline" size="md" isDisabled bg="$coolGray100">
+                  <Input variant="outline" size="lg" isDisabled bg="$coolGray100">
                     <InputField
                       value={formData.longitude}
                       editable={false}

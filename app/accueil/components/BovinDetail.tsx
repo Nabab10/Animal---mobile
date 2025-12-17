@@ -23,6 +23,7 @@ type TypeEvenement =
   | 'Mort'
   | 'Abattage'
   | 'Transfert'
+  | 'Vaccination'
   | 'Autre';
 
 interface Evenement {
@@ -166,7 +167,7 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
     value: string | number | undefined;
   }) => (
     <HStack justifyContent="space-between" alignItems="center" py="$2">
-      <HStack space="$3" alignItems="center" flex={1}>
+      <HStack space="md" alignItems="center" flex={1}>
         <MaterialIcons name={icon} size={20} color="#666" />
         <Text size="sm" color="$text600" flex={1}>
           {label}
@@ -182,7 +183,7 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
     <Box flex={1} bg="$background0">
       {/* En-tête */}
       <Box bg="$primary600" pt="$12" pb="$6" px="$4">
-        <HStack alignItems="center" space="$3" mb="$4">
+        <HStack alignItems="center" space="md" mb="$4">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
           </Pressable>
@@ -201,7 +202,7 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
             py="$1.5"
             borderRadius="$full"
           >
-            <HStack space="$1" alignItems="center">
+            <HStack space="xs" alignItems="center">
               <MaterialIcons
                 name={getStatutIcon(bovin.statut)}
                 size={16}
@@ -217,14 +218,20 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
 
       {/* Contenu défilable */}
       <ScrollView flex={1} px="$4" py="$4">
-        <VStack space="$4">
+        <VStack space="lg">
           {/* Informations générales */}
-          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-            <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+          <Box
+            bg="$white"
+            borderRadius="$lg"
+            p="$5"
+            borderWidth={1}
+            borderColor="$coolGray200"
+          >
+            <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
               Informations générales
             </Text>
             <Divider mb="$3" />
-            <VStack space="$1">
+            <VStack space="sm">
               <InfoRow
                 icon="tag"
                 label="Numéro d'identification"
@@ -258,12 +265,12 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
           </Box>
 
           {/* Informations de santé */}
-          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-            <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+          <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
+            <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
               Santé et bien-être
             </Text>
             <Divider mb="$3" />
-            <VStack space="$1">
+            <VStack space="sm">
               <InfoRow
                 icon="health-and-safety"
                 label="Statut de santé"
@@ -314,12 +321,12 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
             bovin.dateDerniereInsemination ||
             bovin.dateAccouchementPrevu ||
             bovin.nombreVeaux) && (
-            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+            <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
                 Informations reproductives
               </Text>
               <Divider mb="$3" />
-              <VStack space="$1">
+              <VStack space="sm">
                 {bovin.statut === 'gestation' && (
                   <>
                     <InfoRow
@@ -365,12 +372,12 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
 
           {/* Informations nutritionnelles */}
           {(bovin.regimeAlimentaire || bovin.supplements) && (
-            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+            <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
                 Nutrition
               </Text>
               <Divider mb="$3" />
-              <VStack space="$1">
+              <VStack space="sm">
                 {bovin.regimeAlimentaire && (
                   <>
                     <InfoRow
@@ -395,12 +402,12 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
           {/* Informations de production */}
           {(bovin.productionLaitiere !== undefined ||
             bovin.dureeLactation !== undefined) && (
-            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+            <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
                 Production laitière
               </Text>
               <Divider mb="$3" />
-              <VStack space="$1">
+              <VStack space="sm">
                 {bovin.productionLaitiere !== undefined && (
                   <>
                     <InfoRow
@@ -424,12 +431,12 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
 
           {/* Informations supplémentaires */}
           {(bovin.notes || bovin.dateAcquisition || bovin.origine) && (
-            <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-              <Text size="lg" fontWeight="$bold" color="$text900" mb="$3">
+            <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
+              <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
                 Informations supplémentaires
               </Text>
               <Divider mb="$3" />
-              <VStack space="$1">
+              <VStack space="sm">
                 {bovin.dateAcquisition && (
                   <>
                     <InfoRow
@@ -448,7 +455,7 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 )}
                 {bovin.notes && (
                   <Box mt="$2">
-                    <HStack space="$3" alignItems="flex-start">
+                    <HStack space="md" alignItems="flex-start">
                       <MaterialIcons name="note" size={20} color="#666" />
                       <VStack flex={1}>
                         <Text size="sm" color="$text600" mb="$1">
@@ -466,8 +473,8 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
           )}
 
           {/* Section Événements */}
-          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-            <HStack justifyContent="space-between" alignItems="center" mb="$3">
+          <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
+            <HStack justifyContent="space-between" alignItems="center" mb="$2">
               <Text size="lg" fontWeight="$bold" color="$text900">
                 Événements
               </Text>
@@ -477,12 +484,12 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 onPress={() => setShowAddEvent(!showAddEvent)}
               >
                 <MaterialIcons name={showAddEvent ? 'close' : 'add'} size={18} color="#fff" />
-                <ButtonText ml="sm">
+                <ButtonText ml="$2">
                   {showAddEvent ? 'Annuler' : 'Ajouter'}
                 </ButtonText>
               </Button>
             </HStack>
-            <Divider mb="$3" />
+            <Divider mb="$2" />
 
             {/* Formulaire d'ajout d'événement */}
             {showAddEvent && (
@@ -497,9 +504,9 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 <VStack space="md">
                   <VStack space="sm">
                     <Text size="sm" fontWeight="$semibold" color="$text900">
-                      Type d'événement *
+                      Type d’événement *
                     </Text>
-                    <Box flexDirection="row" flexWrap="wrap" gap="sm">
+                    <Box flexDirection="row" flexWrap="wrap" gap="$2">
                       {typesEvenements.map((type) => (
                         <Pressable
                           key={type}
@@ -578,7 +585,7 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
 
                   <Button size="md" bg="$primary600" onPress={handleAddEvent}>
                     <MaterialIcons name="save" size={18} color="#fff" />
-                    <ButtonText ml="sm">Enregistrer l'événement</ButtonText>
+                    <ButtonText ml="$2">Enregistrer l’événement</ButtonText>
                   </Button>
                 </VStack>
               </Box>

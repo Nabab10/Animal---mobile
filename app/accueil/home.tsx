@@ -86,12 +86,9 @@ export default function Home({ onSelectFerme, onAddFerme }: HomeProps) {
               Sélectionnez une ferme pour voir les détails des bovins
             </Text>
           </Box>
-
           {/* Liste des cartes de fermes */}
           {fermes.length === 0 ? (
             <Box
-              bg="$white"
-              borderRadius="$lg"
               p="$8"
               alignItems="center"
               borderWidth={1}

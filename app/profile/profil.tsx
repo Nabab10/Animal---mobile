@@ -1,10 +1,11 @@
 import { MaterialIcons } from '@expo/vector-icons';
-import { Avatar, Box, Center, Divider, HStack, Icon, Pressable, ScrollView, Text, VStack } from '@gluestack-ui/themed';
-import { useEffect, useState } from 'react';
+import { Avatar, Box, Center, Divider, HStack, Pressable, ScrollView, Text, VStack } from '@gluestack-ui/themed';
 import NetInfo from '@react-native-community/netinfo';
+import { useEffect, useState } from 'react';
 
 export default function Profil() {
   const [isConnected, setIsConnected] = useState<boolean>(true);
+  const [showAbout, setShowAbout] = useState(false);
 
   useEffect(() => {
     // Vérifier l'état initial de la connexion
@@ -21,15 +22,75 @@ export default function Profil() {
       unsubscribe();
     };
   }, []);
+  if (showAbout) {
+    return (
+      <Box flex={1} bg="$background0">
+        {/* En-tête */}
+      <Box bg="$primary600" pt="$12" pb="$4" px="$4">
+        <HStack alignItems="center" space="md">
+          <Pressable onPress={() => setShowAbout(false)}>
+            <MaterialIcons name="arrow-back" size={24} color="#fff" />
+          </Pressable>
+          <Text size="xl" fontWeight="$bold" color="$white">
+            À propos
+          </Text>
+        </HStack>
+      </Box>
+
+      <ScrollView flex={1} px="$3" py="$4">
+        <VStack space="md">
+            <Box  borderRadius="$md" p="$4"  borderColor="$coolGray200">
+              <Text size="xl" fontWeight="$bold" color="$primary700" mb="$2">
+                Bovin Mobile
+              </Text>
+              <VStack space="sm">
+                <HStack space="sm" alignItems="flex-start">
+                  <Box w="$2" h="$2" mt="$1.5" borderRadius="$full" bg="$primary600" />
+                  <Text size="md" color="$text700" flex={1}>
+                    Gestion des fermes et des bovins (élevages, fiches détaillées, événements).
+                  </Text>
+                </HStack>
+                <HStack space="sm" alignItems="flex-start">
+                  <Box w="$2" h="$2" mt="$1.5" borderRadius="$full" bg="$primary600" />
+                  <Text size="md" color="$text700" flex={1}>
+                    Géolocalisation et outils pratiques pour éleveurs et techniciens.
+                  </Text>
+                </HStack>
+              </VStack>
+            </Box>
+
+          <Box  borderRadius="$md" p="$4"  borderColor="$coolGray200">
+            <Text size="xl" fontWeight="$bold" color="$primary700" mb="$2">
+              Édité par Ecosyn
+            </Text>
+            <Text size="md" color="$text700">
+              Ecosyn accompagne la digitalisation des exploitations agricoles en apportant
+              des solutions mobiles centrées sur le terrain, la fiabilité des données et le
+              suivi quotidien des troupeaux.
+            </Text>
+          </Box>
+
+          <Box  borderRadius="$md" p="$4"  borderColor="$coolGray200">
+            <Text size="xl" fontWeight="$bold" color="$primary700" mb="$2">
+              Support
+            </Text>
+            <Text size="md" color="$text700">
+              Pour toute question ou suggestion, contactez-nous : support@ecosyn.io
+            </Text>
+          </Box>
+        </VStack>
+      </ScrollView>
+      </Box>
+    );
+  }
+
   return (
     <Box flex={1} bg="#ffffff2d">
       {/* En-tête fixe */}
-      <Box position="absolute" top={0} left={0} right={0} zIndex={1} borderRadius="$md"  bg="$white" p="$9">
+      <Box position="absolute" top={0} left={0} right={0} zIndex={1} borderRadius="$md"   p="$9">
         <HStack justifyContent="space-between" alignItems="center">
-          <Text size="xl" fontWeight="$bold">Profil</Text>
-          <Pressable>
-            <Icon as={MaterialIcons} name="edit-square" size="xl" />
-          </Pressable>
+          <Text size="xl" fontWeight="$bold" color="$primary700">Profil</Text>
+        
         </HStack>
       </Box>
 
@@ -39,7 +100,7 @@ export default function Profil() {
           {/* Avatar */}
           <Center>
             <Avatar bg="$blueGray500" size="2xl" borderRadius="$full" my="$4">
-              <Icon as={MaterialIcons} name="person" color="$white" size={90} />
+              <MaterialIcons name="person" color="#fff" size={72} />
             </Avatar>
           </Center>
 
@@ -71,64 +132,54 @@ export default function Profil() {
           </Box>
 
           {/* Informations utilisateur */}
-          <Box bg="$white" borderRadius="$md" p="$4" borderWidth="$1" borderColor="$coolGray200">
+          <Box  borderRadius="$md" p="$4"  borderColor="$coolGray200">
             <VStack space="md">
-              <Text fontWeight="$bold">Nom</Text>
+              <Text fontWeight="$bold" color="$primary700" size="lg">Nom</Text>
               <HStack space="sm" alignItems="center">
-                <Icon as={MaterialIcons} name="person" size="md" />
+                <MaterialIcons name="person" size={20} color="#000" />
                 <Text color="$text600">Gilles Zinsou</Text>
               </HStack>
               <Divider />
 
-              <Text fontWeight="$bold">Email</Text>
+              <Text fontWeight="$bold" color="$primary700" size="lg">Email</Text>
               <HStack space="sm" alignItems="center">
-                <Icon as={MaterialIcons} name="email" size="md" />
+                <MaterialIcons name="email" size={20} color="#000" />
                 <Text color="$text600">gilleszinsou529@gmail.com</Text>
               </HStack>
               <Divider />
 
-              <Text fontWeight="$bold">Téléphone</Text>
+              <Text fontWeight="$bold" color="$primary700" size="lg">Téléphone</Text>
               <HStack space="sm" alignItems="center">
-                <Icon as={MaterialIcons} name="phone" size="md" />
+                <MaterialIcons name="phone" size={20} color="#000" />
                 <Text color="$text600">+229 0157918646</Text>
               </HStack>
               <Divider />
 
-              <Text fontWeight="$bold">Rôle</Text>
+              <Text fontWeight="$bold" color="$primary700" size="lg">Rôle</Text>
               <HStack space="sm" alignItems="center">
-                <Icon as={MaterialIcons} name="work" size="md" />
+                <MaterialIcons name="work" size={20} color="#000" />
                 <Text color="$text600">Eleveur ou Technicien</Text>
               </HStack>
             </VStack>
           </Box>
 
           {/* Options */}
-          <Box bg="$white" borderRadius="$md" p="$4" borderWidth="$1" borderColor="$coolGray200">
+          <Box  borderRadius="$md" p="$4"  borderColor="$coolGray200">
             <VStack space="md">
-              <Pressable>
+              <Pressable onPress={() => setShowAbout(true)}>
                 <HStack justifyContent="space-between" alignItems="center">
                   <HStack space="md" alignItems="center">
-                    <Icon as={MaterialIcons} name="security" size="md" />
-                    <Text>Paramètres & Confidentialité</Text>
-                  </HStack>
-                  <Icon as={MaterialIcons} name="chevron-right" size="md" />
-                </HStack>
-              </Pressable>
-              <Divider />
-              <Pressable>
-                <HStack justifyContent="space-between" alignItems="center">
-                  <HStack space="md" alignItems="center">
-                    <Icon as={MaterialIcons} name="info" size="md" />
+                    <MaterialIcons name="info" size={20} color="#000" />
                     <Text>À Propos</Text>
                   </HStack>
-                  <Icon as={MaterialIcons} name="chevron-right" size="md" />
+                  <MaterialIcons name="chevron-right" size={20} color="#000" />
                 </HStack>
               </Pressable>
               <Divider />
               <Pressable>
                 <HStack justifyContent="space-between" alignItems="center">
                   <HStack space="md" alignItems="center">
-                    <Icon as={MaterialIcons} name="logout" size="md" color="$red500" />
+                    <MaterialIcons name="logout" size={20} color="#ef4444" />
                     <Text color="$red500">Déconnexion</Text>
                   </HStack>
                 </HStack>
