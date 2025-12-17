@@ -1,10 +1,10 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import {
-    Box,
-    HStack,
-    Pressable,
-    Text,
-    VStack,
+  Box,
+  HStack,
+  Pressable,
+  Text,
+  VStack,
 } from '@gluestack-ui/themed';
 import { Image } from 'react-native';
 
@@ -27,7 +27,7 @@ export default function FermeCard({ ferme, onPress }: FermeCardProps) {
     <Pressable onPress={() => onPress(ferme)}>
       <Box
         bg="$white"
-        borderRadius="$lg"
+        borderRadius="$md"
         p="$4"
         mb="$3"
         borderWidth={1}
