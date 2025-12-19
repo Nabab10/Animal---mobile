@@ -44,7 +44,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               const freshUser = await authService.getCurrentUser(token);
               setUser(freshUser);
             } catch (error) {
-              console.log('Could not refresh user, using stored data');
+              console.log('Could not refresh user, clearing stored session');
+              setUser(null);
+              await storage.clearAuth();
             }
           }
         }
@@ -111,6 +113,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await storage.setUserData(freshUser);
       } catch (error) {
         console.error('Error refreshing user:', error);
+        // Si le token est invalide, on nettoie et force la reconnexion
+        // @ts-ignore
+        const status = (error as any)?.status;
+        if (status === 401 || status === 403) {
+          setUser(null);
+          await storage.clearAuth();
+        }
       }
     }
   }, [networkStatus]);

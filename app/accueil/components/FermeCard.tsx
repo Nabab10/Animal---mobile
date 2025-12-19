@@ -1,3 +1,4 @@
+import { Ferme } from '@/types';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
   Box,
@@ -8,21 +9,20 @@ import {
 } from '@gluestack-ui/themed';
 import { Image } from 'react-native';
 
-export interface Ferme {
-  id: string;
-  nom: string;
-  localisation: string;
-  nombreBovins: number;
-  image?: any;
-  nomUtilisateur?: string;
-}
-
 interface FermeCardProps {
-  ferme: Ferme;
-  onPress: (ferme: Ferme) => void;
+  ferme: Ferme & { image?: any };
+  onPress: (ferme: Ferme & { image?: any }) => void;
+  onModify?: (ferme: Ferme & { image?: any }) => void;
 }
 
-export default function FermeCard({ ferme, onPress }: FermeCardProps) {
+export default function FermeCard({ ferme, onPress, onModify }: FermeCardProps) {
+  const handleModify = (e: any) => {
+    e.stopPropagation();
+    if (onModify) {
+      onModify(ferme);
+    }
+  };
+
   return (
     <Pressable onPress={() => onPress(ferme)}>
       <Box
@@ -34,7 +34,6 @@ export default function FermeCard({ ferme, onPress }: FermeCardProps) {
         borderColor="$coolGray200"
       >
         <HStack space="md" alignItems="center">
-          {/* Image ou icône par défaut */}
           <Box
             w={80}
             h={80}
@@ -51,7 +50,7 @@ export default function FermeCard({ ferme, onPress }: FermeCardProps) {
                 resizeMode="cover"
               />
             ) : (
-              <MaterialIcons name="agriculture" size={40} color="#003380" />
+              ""
             )}
           </Box>
 
@@ -82,8 +81,20 @@ export default function FermeCard({ ferme, onPress }: FermeCardProps) {
             </HStack>
           </VStack>
 
-          {/* Icône flèche */}
-          <MaterialIcons name="chevron-right" size={24} color="#666" />
+          {/* Bouton Modifier et Icône flèche */}
+          <VStack alignItems="flex-end" space="sm">
+            {onModify && (
+              <Pressable
+                onPress={handleModify}
+                bg="$primary100"
+                borderRadius="$md"
+                p="$2"
+              >
+                <MaterialIcons name="edit" size={20} color="#003380" />
+              </Pressable>
+            )}
+            <MaterialIcons name="chevron-right" size={24} color="#666" />
+          </VStack>
         </HStack>
       </Box>
     </Pressable>

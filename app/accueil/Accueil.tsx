@@ -8,16 +8,17 @@ import {
 } from '@gluestack-ui/themed';
 import { useState } from 'react';
 
+import { Ferme } from '@/types';
 import AjoutBovin from '../bovin/AjoutBovin';
 import Profil from '../profile/profil';
 import AjoutFerme from './components/AjoutFerme';
 import BovinDetail from './components/BovinDetail';
 import FermeDetail, { Bovin as BovinType } from './components/FermeDetail';
-import { Ferme } from './components/FermeCard';
+import ModifierFerme from './components/ModifierFerme';
 import Home from './home';
 
 type TabType = 'home' | 'profil';
-type ViewType = 'home' | 'fermeDetail' | 'ajoutBovin' | 'bovinDetail' | 'ajoutFerme';
+type ViewType = 'home' | 'fermeDetail' | 'ajoutBovin' | 'bovinDetail' | 'ajoutFerme' | 'modifierFerme';
 
 export default function Accueil() {
   const [activeTab, setActiveTab] = useState<TabType>('home');
@@ -66,6 +67,17 @@ export default function Accueil() {
     setCurrentView('home');
   };
 
+  const handleModifyFerme = (ferme: Ferme) => {
+    setSelectedFerme(ferme);
+    setCurrentView('modifierFerme');
+  };
+
+  const handleFermeModified = () => {
+    // Retourner à la liste des fermes après modification
+    setCurrentView('home');
+    setSelectedFerme(null);
+  };
+
   const renderContent = () => {
     // Si on est sur la vue "home" du tab, afficher les différentes sous-vues
     if (activeTab === 'home') {
@@ -75,11 +87,22 @@ export default function Accueil() {
             <Home
               onSelectFerme={handleSelectFerme}
               onAddFerme={handleAddFerme}
+              onModifyFerme={handleModifyFerme}
             />
           );
         case 'ajoutFerme':
           return (
             <AjoutFerme onBack={() => setCurrentView('home')} onSuccess={handleFermeAdded} />
+          );
+        case 'modifierFerme':
+          return selectedFerme ? (
+            <ModifierFerme
+              ferme={selectedFerme}
+              onBack={() => setCurrentView('home')}
+              onSuccess={handleFermeModified}
+            />
+          ) : (
+            <Home onSelectFerme={handleSelectFerme} onAddFerme={handleAddFerme} />
           );
         case 'fermeDetail':
           return selectedFerme ? (

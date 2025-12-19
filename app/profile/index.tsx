@@ -34,7 +34,7 @@ export default function ProfileScreen() {
         description: 'À bientôt !',
         status: 'success',
       });
-      router.replace('/auth/login');
+      router.replace('login');
     } catch (error: any) {
       toast.show({
         title: 'Erreur',

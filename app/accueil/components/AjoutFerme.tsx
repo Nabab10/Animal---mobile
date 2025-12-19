@@ -1,3 +1,6 @@
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/useToast';
+import { fermeService } from '@/services/fermeService';
 import { MaterialIcons } from '@expo/vector-icons';
 import {
   Box,
@@ -8,12 +11,12 @@ import {
   InputField,
   Pressable,
   ScrollView,
+  Spinner,
   Text,
   VStack,
 } from '@gluestack-ui/themed';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
-import Toast from 'react-native-toast-message';
 
 interface AjoutFermeProps {
   onBack: () => void;
@@ -27,7 +30,10 @@ interface AjoutFermeProps {
 }
 
 export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
+  const { networkStatus } = useAuth();
+  const { show: showToast } = useToast();
   const [loadingLocation, setLoadingLocation] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     nom: '',
     commune: '',
@@ -41,6 +47,7 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
 
   useEffect(() => {
     getCurrentLocation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const getCurrentLocation = async () => {
@@ -48,11 +55,11 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
       setLoadingLocation(true);
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        Toast.show({
-          type: 'error',
-          text1: 'Permission refusée',
-          text2:
+        showToast({
+          title: 'Permission refusée',
+          description:
             "La permission d'accéder à la localisation a été refusée. Vous pouvez remplir manuellement les champs.",
+          status: 'error',
         });
         setLoadingLocation(false);
         return;
@@ -88,11 +95,11 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
       }
     } catch (error) {
       console.error('Erreur lors de la récupération de la localisation:', error);
-      Toast.show({
-        type: 'error',
-        text1: 'Erreur localisation',
-        text2:
+      showToast({
+        title: 'Erreur localisation',
+        description:
           'Impossible de récupérer votre localisation. Veuillez remplir les champs manuellement.',
+        status: 'error',
       });
     } finally {
       setLoadingLocation(false);
@@ -108,11 +115,9 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
 
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
-
     if (!formData.nom.trim()) {
       newErrors.nom = 'Le nom de la ferme est requis';
     }
-
     if (!formData.commune.trim()) {
       newErrors.commune = 'La commune est requise';
     }
@@ -124,30 +129,84 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
     if (!formData.ville.trim()) {
       newErrors.ville = 'La ville est requise';
     }
-
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = () => {
-    if (validateForm()) {
-      const localisation = `${formData.commune}, ${formData.ville}, ${formData.departement}`;
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      return;
+    }
 
-      console.log('Données de la ferme:', {
-        ...formData,
-        localisation,
+    if (networkStatus === 'offline') {
+      showToast({
+        title: 'Mode hors ligne',
+        description: 'Vous devez être connecté pour ajouter une ferme.',
+        status: 'error',
       });
-
-      // Simulation d'un succès
+      return;
+    }
+    
+    try {
+      const dataToSend = {
+        nom: formData.nom.trim(),
+        commune: formData.commune.trim(),
+        ville: formData.ville.trim(),
+        departement: formData.departement.trim(),
+        latitude: formData.latitude || null,
+        longitude: formData.longitude || null,
+      };
+      console.log('dataToSend', dataToSend);
+      
+      const ferme = await fermeService.create(dataToSend);
+      showToast({
+        title: 'Succès',
+        description: 'La ferme a été créée avec succès.',
+        status: 'success',
+      });
+      const localisation = `${formData.commune}, ${formData.ville}, ${formData.departement}`;
       if (onSuccess) {
         onSuccess({
-          nom: formData.nom,
-          commune: formData.commune,
-          departement: formData.departement,
-          ville: formData.ville,
+          nom: ferme.nom,
+          commune: ferme.commune || formData.commune,
+          departement: ferme.departement || formData.departement,
+          ville: ferme.ville || formData.ville,
           localisation,
         });
       }
+
+      // Retourner à l'écran précédent après succès
+      onBack();
+    } catch (error: any) {
+      console.error('Erreur lors de la création de la ferme:', error);
+      const errorMessage =
+        error?.data?.message ||
+        error?.message ||
+        'Erreur lors de la création de la ferme. Veuillez réessayer.';
+      
+      // Gérer les erreurs de validation du backend
+      if (error?.data?.errors) {
+        const validationErrors: Record<string, string> = {};
+        Object.keys(error.data.errors).forEach((key) => {
+          validationErrors[key] = Array.isArray(error.data.errors[key])
+            ? error.data.errors[key][0]
+            : error.data.errors[key];
+        });
+        setErrors(validationErrors);
+        showToast({
+          title: 'Erreur de validation',
+          description: 'Veuillez corriger les erreurs dans le formulaire.',
+          status: 'error',
+        });
+      } else {
+        showToast({
+          title: 'Erreur',
+          description: errorMessage,
+          status: 'error',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -173,7 +232,6 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
       {/* Formulaire */}
       <ScrollView flex={1} px="$4" py="$4">
         <VStack space="lg">
-          {/* Bouton de localisation GPS */}
           <Box
             bg="$white"
             borderRadius="$lg"
@@ -351,9 +409,19 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
             onPress={handleSubmit}
             mt="$4"
             mb="$6"
+            isDisabled={isSubmitting || networkStatus === 'offline'}
           >
-            <MaterialIcons name="save" size={20} color="#fff" />
-            <ButtonText ml="$2">Enregistrer la ferme</ButtonText>
+            {isSubmitting ? (
+              <>
+                <Spinner size="small" color="$white" />
+                <ButtonText ml="$2">Enregistrement...</ButtonText>
+              </>
+            ) : (
+              <>
+                <MaterialIcons name="save" size={20} color="#fff" />
+                <ButtonText ml="$2">Enregistrer la ferme</ButtonText>
+              </>
+            )}
           </Button>
         </VStack>
       </ScrollView>

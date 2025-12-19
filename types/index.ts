@@ -42,4 +42,17 @@ export interface ApiError {
 
 export type NetworkStatus = 'online' | 'offline' | 'unknown';
 
+export interface Ferme {
+  id: string;
+  nom: string;
+  localisation: string;
+  nombreBovins: number;
+  nomUtilisateur?: string;
+  commune?: string | null;
+  ville?: string | null;
+  departement?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+}
+
 

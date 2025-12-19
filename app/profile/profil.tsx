@@ -1,14 +1,17 @@
 import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/useToast';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Avatar, Box, Center, Divider, HStack, Pressable, ScrollView, Text, VStack } from '@gluestack-ui/themed';
+import { Avatar, Box, Center, Divider, HStack, Pressable, ScrollView, Spinner, Text, VStack } from '@gluestack-ui/themed';
 import NetInfo from '@react-native-community/netinfo';
 import { useEffect, useState } from 'react';
 
 export default function Profil() {
   const { user, refreshUser, logout } = useAuth();
+  const toast = useToast();
   const [isConnected, setIsConnected] = useState<boolean>(true);
   const [showAbout, setShowAbout] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   useEffect(() => {
     // Vérifier l'état initial de la connexion
@@ -107,6 +110,27 @@ export default function Profil() {
   const displayPhone = user?.telephone || user?.phone || 'Téléphone non renseigné';
   const displayRoles = user?.roles?.length ? user.roles.join(', ') : 'Rôle non renseigné';
 
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      toast.show({
+        title: 'Déconnexion',
+        description: 'Vous avez été déconnecté.',
+        status: 'success',
+      });
+    } catch {
+      toast.show({
+        title: 'Erreur',
+        description: 'La déconnexion a échoué, veuillez réessayer.',
+        status: 'error',
+      });
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
   return (
     <Box flex={1} bg="#ffffff2d">
       {/* En-tête fixe */}
@@ -203,11 +227,15 @@ export default function Profil() {
                 </HStack>
               </Pressable>
               <Divider />
-              <Pressable onPress={logout}>
+              <Pressable onPress={handleLogout}>
                 <HStack justifyContent="space-between" alignItems="center">
                   <HStack space="md" alignItems="center">
-                    <MaterialIcons name="logout" size={20} color="#ef4444" />
-                    <Text color="$red500">Déconnexion</Text>
+                    {isLoggingOut ? (
+                      <Spinner size="small" color="$red500" />
+                    ) : (
+                      <MaterialIcons name="logout" size={20} color="#ef4444" />
+                    )}
+                    <Text color="$red500">{isLoggingOut ? 'Déconnexion...' : 'Déconnexion'}</Text>
                   </HStack>
                 </HStack>
               </Pressable>

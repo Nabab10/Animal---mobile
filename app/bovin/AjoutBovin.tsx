@@ -24,7 +24,7 @@ import {
 } from '@gluestack-ui/themed';
 import { useState } from 'react';
 
-import { Ferme } from '../accueil/components/FermeCard';
+import { Ferme } from '@/types';
 import QRCodeScanner from './components/QRCodeScanner';
 
 interface AjoutBovinProps {
@@ -42,7 +42,6 @@ export default function AjoutBovin({
   const [formData, setFormData] = useState({
     nom: '',
     numeroIdentification: '',
-    age: '',
     race: '',
     dateNaissance: '',
     statut: 'sain' as 'sain' | 'malade' | 'gestation',
@@ -60,21 +59,6 @@ export default function AjoutBovin({
     'Autre',
   ];
 
-  const calculateAge = (dateStr: string) => {
-    const [year, month, day] = dateStr.split('-').map(Number);
-    if (!year || !month || !day) return '';
-    const birthDate = new Date(year, month - 1, day);
-    if (Number.isNaN(birthDate.getTime())) return '';
-
-    const today = new Date();
-    let age = today.getFullYear() - birthDate.getFullYear();
-    const m = today.getMonth() - birthDate.getMonth();
-    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
-      age--;
-    }
-    return age > 0 ? age.toString() : '';
-  };
-
   const handleQRScan = (data: string) => {
     setFormData((prev) => ({ ...prev, numeroIdentification: data }));
     setShowScanner(false);
@@ -83,12 +67,8 @@ export default function AjoutBovin({
   const validateForm = () => {
     const newErrors: Record<string, string> = {};
 
-    if (!formData.nom.trim()) {
-      newErrors.nom = 'Le nom est requis';
-    }
-
     if (!formData.numeroIdentification.trim()) {
-      newErrors.numeroIdentification = 'Le numéro d’identification est requis';
+      newErrors.numeroIdentification = 'Le numéro d\'identification est requis';
     }
 
     if (!formData.race.trim()) {
@@ -98,9 +78,30 @@ export default function AjoutBovin({
     if (!formData.dateNaissance.trim()) {
       newErrors.dateNaissance = 'La date de naissance est requise';
     } else {
-      const ageNumber = parseInt(formData.age, 10);
-      if (!ageNumber || ageNumber <= 0) {
-        newErrors.age = 'L’âge calculé est invalide';
+      // Valider le format JJ/MM/AAAA
+      const dateRegex = /^(\d{2})\/(\d{2})\/(\d{4})$/;
+      if (!dateRegex.test(formData.dateNaissance)) {
+        newErrors.dateNaissance = 'Format de date invalide. Utilisez JJ/MM/AAAA';
+      } else {
+        const [, day, month, year] = formData.dateNaissance.match(dateRegex) || [];
+        const dayNum = parseInt(day, 10);
+        const monthNum = parseInt(month, 10);
+        const yearNum = parseInt(year, 10);
+        
+        // Vérifier que la date est valide
+        const date = new Date(yearNum, monthNum - 1, dayNum);
+        if (
+          date.getFullYear() !== yearNum ||
+          date.getMonth() !== monthNum - 1 ||
+          date.getDate() !== dayNum
+        ) {
+          newErrors.dateNaissance = 'Date invalide';
+        }
+        
+        // Vérifier que la date n'est pas dans le futur
+        if (date > new Date()) {
+          newErrors.dateNaissance = 'La date de naissance ne peut pas être dans le futur';
+        }
       }
     }
 
@@ -110,8 +111,16 @@ export default function AjoutBovin({
 
   const handleSubmit = () => {
     if (validateForm()) {
+      // Convertir la date au format ISO pour l'API
+      const dateISO = convertDateToISO(formData.dateNaissance);
+      const dataToSend = {
+        ...formData,
+        dateNaissance: dateISO,
+        fermeId: ferme.id,
+      };
+      
       // Ici, vous ajouterez l'appel API plus tard
-      console.log('Données du bovin:', { ...formData, fermeId: ferme.id });
+      console.log('Données du bovin:', dataToSend);
 
       // Simulation d'un succès
       if (onSuccess) {
@@ -121,19 +130,44 @@ export default function AjoutBovin({
   };
 
   const updateField = (field: string, value: string) => {
-    setFormData((prev) => {
-      if (field === 'dateNaissance') {
-        const computedAge = calculateAge(value);
-        return { ...prev, dateNaissance: value, age: computedAge };
-      }
-      return { ...prev, [field]: value };
-    });
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors((prev) => ({ ...prev, [field]: '' }));
     }
-    if (field === 'dateNaissance' && errors.age) {
-      setErrors((prev) => ({ ...prev, age: '' }));
+  };
+
+  const formatDateInput = (text: string) => {
+    // Supprimer tout ce qui n'est pas un chiffre
+    const numbers = text.replace(/\D/g, '');
+    
+    // Limiter à 8 chiffres (JJMMAAAA)
+    const limited = numbers.slice(0, 8);
+    
+    // Formater comme JJ/MM/AAAA
+    if (limited.length <= 2) {
+      return limited;
+    } else if (limited.length <= 4) {
+      return `${limited.slice(0, 2)}/${limited.slice(2)}`;
+    } else {
+      return `${limited.slice(0, 2)}/${limited.slice(2, 4)}/${limited.slice(4)}`;
     }
+  };
+
+  const handleDateChange = (text: string) => {
+    const formatted = formatDateInput(text);
+    updateField('dateNaissance', formatted);
+  };
+
+  const convertDateToISO = (dateStr: string): string => {
+    // Convertir de JJ/MM/AAAA à YYYY-MM-DD
+    const parts = dateStr.split('/');
+    if (parts.length === 3) {
+      const [day, month, year] = parts;
+      if (day && month && year && day.length === 2 && month.length === 2 && year.length === 4) {
+        return `${year}-${month}-${day}`;
+      }
+    }
+    return '';
   };
 
   // Si le scanner est ouvert, afficher le scanner
@@ -175,30 +209,6 @@ export default function AjoutBovin({
             </Text>
 
             <VStack space="lg">
-              {/* Nom */}
-              <VStack space="sm">
-                <Text size="sm" fontWeight="$semibold" color="$text900">
-                  Nom du bovin *
-                </Text>
-                <Input
-                  variant="outline"
-                  size="lg"
-                  isInvalid={!!errors.nom}
-                  borderColor={errors.nom ? '$error500' : '$coolGray300'}
-                >
-                  <InputField
-                    placeholder="Ex: Bella"
-                    value={formData.nom}
-                    onChangeText={(value) => updateField('nom', value)}
-                  />
-                </Input>
-                {errors.nom && (
-                  <Text size="xs" color="$error500">
-                    {errors.nom}
-                  </Text>
-                )}
-              </VStack>
-
               {/* Numéro d'identification avec scanner QR */}
               <VStack space="sm">
                 <HStack justifyContent="space-between" alignItems="center">
@@ -294,63 +304,39 @@ export default function AjoutBovin({
             </Text>
 
             <VStack space="lg">
-              {/* Age et Date de naissance */}
-              <HStack space="md">
-                <VStack flex={1} space="sm">
-                  <Text size="sm" fontWeight="$semibold" color="$text900">
-                    Âge (années) *
-                  </Text>
-                  <Input
-                    variant="outline"
+              {/* Date de naissance */}
+              <VStack space="sm">
+                <Text size="sm" fontWeight="$semibold" color="$text900">
+                  Date de naissance *
+                </Text>
+                <Input
+                  variant="outline"
                   size="lg"
-                  isInvalid={!!errors.age}
-                  borderColor={errors.age ? '$error500' : '$coolGray300'}
-                  isDisabled
-                  bg="$coolGray100"
-                  >
-                    <InputField
-                    placeholder="Calculé automatiquement"
-                    value={formData.age}
-                    editable={false}
-                    color="$text900"
-                    />
-                  </Input>
-                  {errors.age && (
-                    <Text size="xs" color="$error500">
-                      {errors.age}
-                    </Text>
-                  )}
-                </VStack>
-
-                {/* Date de naissance */}
-                <VStack flex={1} space="sm">
-                  <Text size="sm" fontWeight="$semibold" color="$text900">
-                    Date de naissance *
+                  isInvalid={!!errors.dateNaissance}
+                  borderColor={
+                    errors.dateNaissance ? '$error500' : '$coolGray300'
+                  }
+                >
+                  <InputField
+                    placeholder="JJ/MM/AAAA"
+                    value={formData.dateNaissance}
+                    keyboardType="numeric"
+                    maxLength={10}
+                    onChangeText={handleDateChange}
+                  />
+                  <HStack position="absolute" right="$3" alignItems="center" h="100%">
+                    <MaterialIcons name="calendar-today" size={20} color="#666" />
+                  </HStack>
+                </Input>
+                {errors.dateNaissance && (
+                  <Text size="xs" color="$error500">
+                    {errors.dateNaissance}
                   </Text>
-                  <Input
-                    variant="outline"
-                    size="lg"
-                    isInvalid={!!errors.dateNaissance}
-                    borderColor={
-                      errors.dateNaissance ? '$error500' : '$coolGray300'
-                    }
-                  >
-                    <InputField
-                      placeholder="YYYY-MM-DD"
-                      value={formData.dateNaissance}
-                      keyboardType="numbers-and-punctuation"
-                      onChangeText={(value) =>
-                        updateField('dateNaissance', value)
-                      }
-                    />
-                  </Input>
-                  {errors.dateNaissance && (
-                    <Text size="xs" color="$error500">
-                      {errors.dateNaissance}
-                    </Text>
-                  )}
-                </VStack>
-              </HStack>
+                )}
+                <Text size="xs" color="$text500" mt="-$2">
+                  Format: Jour/Mois/Année (ex: 15/01/2020)
+                </Text>
+              </VStack>
             </VStack>
           </Box>
 
