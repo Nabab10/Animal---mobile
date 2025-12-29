@@ -1,21 +1,19 @@
-import { UserAvatar } from '@/components/UserAvatar';
+import MenuBurger from '@/components/MenuBurger';
 import { MaterialIcons } from '@expo/vector-icons';
-import { HStack } from '@gluestack-ui/themed';
-import { Tabs } from 'expo-router';
+import { Box, Pressable } from '@gluestack-ui/themed';
+import { Tabs, useRouter } from 'expo-router';
 
 export default function TabsLayout() {
+  const router = useRouter();
   return (
     <Tabs
       screenOptions={{
         headerShown: true,
         tabBarActiveTintColor: '#3b82f6',
         tabBarInactiveTintColor: '#9ca3af',
+        tabBarShowLabel: true,
         tabBarStyle: {
-          borderTopWidth: 1,
-          borderTopColor: '#e5e7eb',
-          paddingTop: 8,
-          paddingBottom: 8,
-          height: 60,
+          display: 'none',
         },
         headerStyle: {
           backgroundColor: '#fff',
@@ -36,39 +34,16 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="home" size={size} color={color} />
           ),
-          headerTitle: 'Bovin Mobile',
+          headerTitle: 'Bovin',
+          headerTitleStyle: {
+            fontSize: 24,
+            fontWeight: '700',
+            color: '#3b82f6',
+          },
           headerRight: () => (
-            <HStack space="md" alignItems="center" pr="$4">
-              <UserAvatar size="sm" />
-            </HStack>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="ferme"
-        options={{
-          title: 'Fermes',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="agriculture" size={size} color={color} />
-          ),
-          headerRight: () => (
-            <HStack space="md" alignItems="center" pr="$4">
-              <UserAvatar size="sm" />
-            </HStack>
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="event"
-        options={{
-          title: 'Événements',
-          tabBarIcon: ({ color, size }) => (
-            <MaterialIcons name="event" size={size} color={color} />
-          ),
-          headerRight: () => (
-            <HStack space="md" alignItems="center" pr="$4">
-              <UserAvatar size="sm" />
-            </HStack>
+            <Box pr="$4">
+              <MenuBurger size={28} />
+            </Box>
           ),
         }}
       />
@@ -79,7 +54,20 @@ export default function TabsLayout() {
           tabBarIcon: ({ color, size }) => (
             <MaterialIcons name="person" size={size} color={color} />
           ),
-          headerShown: false,
+          headerShown: true,
+          headerTitle: 'Profil',
+          headerTitleStyle: {
+            fontSize: 24,
+            fontWeight: '700',
+            color: '#3b82f6',
+          },
+          headerLeft: () => (
+            <Box pl="$4">
+              <Pressable onPress={() => router.back()}>
+                <MaterialIcons name="arrow-back" size={24} color="#3b82f6" />
+              </Pressable>
+            </Box>
+          ),
         }}
       />
     </Tabs>

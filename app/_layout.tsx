@@ -17,12 +17,12 @@ function RootLayoutNav() {
     if (isLoading) return;
 
     const firstSegment = segments[0];
-    const inAuthGroup = firstSegment === 'auth';
+    const inAuthGroup = firstSegment === '(auth)';
 
     if (!isAuthenticated && !inAuthGroup) {
-      router.replace('/auth/login');
+      router.replace('/(auth)/login');
     } else if (isAuthenticated && inAuthGroup) {
-      router.replace('/accueil/Accueil');
+      router.replace('/(tabs)');
     }
   }, [isAuthenticated, isLoading, segments, router]);
 
@@ -33,6 +33,7 @@ function RootLayoutNav() {
         animation: 'slide_from_right',
       }}
     >
+      <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
     </Stack>

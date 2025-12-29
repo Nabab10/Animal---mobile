@@ -7,6 +7,7 @@ import {
   ButtonText,
   Center,
   Heading,
+  HStack,
   Input,
   InputField,
   Pressable,
@@ -15,17 +16,69 @@ import {
 } from '@gluestack-ui/themed';
 import { Image as ExpoImage } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function OTPScreen() {
-  const [otp, setOtp] = useState('');
+  const [otp, setOtp] = useState(['', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
+  const inputRefs = useRef<(any)[]>([]);
   const toast = useToast();
   const router = useRouter();
   const { applyAuthSession } = useAuth();
   const params = useLocalSearchParams();
   const token = typeof params.token === 'string' ? params.token : '';
   const email = typeof params.email === 'string' ? params.email : '';
+
+  // Focus sur le premier input au chargement
+  useEffect(() => {
+    if (inputRefs.current[0]) {
+      inputRefs.current[0].focus();
+    }
+  }, []);
+
+  const handleOtpChange = (value: string, index: number) => {
+    // Ne permettre que les chiffres
+    const numericValue = value.replace(/[^0-9]/g, '');
+    
+    if (numericValue.length > 1) {
+     
+      const digits = numericValue.slice(0, 5).split('');
+      const newOtp = [...otp];
+      digits.forEach((digit: string, i: number) => {
+        if (index + i < 5) {
+          newOtp[index + i] = digit;
+        }
+      });
+      setOtp(newOtp);
+      
+  
+      const nextIndex = Math.min(index + digits.length, 4);
+      if (inputRefs.current[nextIndex]) {
+        inputRefs.current[nextIndex].focus();
+      }
+      return;
+    }
+
+    const newOtp = [...otp];
+    newOtp[index] = numericValue;
+    setOtp(newOtp);
+
+ 
+    if (numericValue && index < 4) {
+      if (inputRefs.current[index + 1]) {
+        inputRefs.current[index + 1].focus();
+      }
+    }
+  };
+
+  const handleKeyPress = (e: any, index: number) => {
+ 
+    if (e.nativeEvent.key === 'Backspace' && !otp[index] && index > 0) {
+      if (inputRefs.current[index - 1]) {
+        inputRefs.current[index - 1].focus();
+      }
+    }
+  };
 
   const handleSubmit = async () => {
     if (!token) {
@@ -34,11 +87,12 @@ export default function OTPScreen() {
         description: 'Veuillez relancer la connexion.',
         status: 'error',
       });
-      router.replace('/auth/login');
+      router.replace('/(auth)/login');
       return;
     }
 
-    if (otp.length !== 5) {
+    const otpString = otp.join('');
+    if (otpString.length !== 5) {
       toast.show({
         title: 'Code incomplet',
         description: 'Le code doit contenir exactement 5 chiffres.',
@@ -51,7 +105,7 @@ export default function OTPScreen() {
       setIsLoading(true);
       const response = await authService.verifyCode({
         verification_token: token,
-        code: otp,
+        code: otpString,
       });
 
       if (response.token && response.user) {
@@ -61,7 +115,7 @@ export default function OTPScreen() {
           description: 'Bienvenue !',
           status: 'success',
         });
-        router.replace('/accueil/Accueil');
+        router.replace('/(tabs)');
       } else {
         toast.show({
           title: 'Code invalide',
@@ -113,40 +167,53 @@ export default function OTPScreen() {
           {/* Champ OTP */}
           <VStack space="md" w="$full">
             <VStack space="xs">
-              <Text size="sm" color="$text700" fontWeight="$medium">
+              <Text size="sm" color="$text700" fontWeight="$medium" textAlign="center">
                 Code OTP {email ? `(envoyé à ${email})` : ''}
               </Text>
-              <Input
-                variant="outline"
-                size="lg"
-                borderRadius="$lg"
-                borderColor="$border300"
-                $focus-borderColor="$primary500"
-              >
-                <InputField
-                  placeholder="Code à 5 chiffres"
-                  value={otp}
-                  onChangeText={setOtp}
-                  keyboardType="number-pad"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  maxLength={5}
-                  textAlign="center"
-                />
-              </Input>
+              <HStack space="sm" justifyContent="center" alignItems="center">
+                {otp.map((digit, index) => (
+                  <Input
+                    key={index}
+                    variant="outline"
+                    size="lg"
+                    w={60}
+                    h={60}
+                    borderRadius="$lg"
+                    borderColor={digit ? '$primary500' : '$border300'}
+                    borderWidth={digit ? 2 : 1}
+                    $focus-borderColor="$primary500"
+                  >
+                    <InputField
+                      ref={(ref: any) => {
+                        inputRefs.current[index] = ref;
+                      }}
+                      value={digit}
+                      onChangeText={(value: string) => handleOtpChange(value, index)}
+                      onKeyPress={(e: any) => handleKeyPress(e, index)}
+                      keyboardType="number-pad"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      maxLength={1}
+                      textAlign="center"
+                      fontSize="$2xl"
+                      fontWeight="$bold"
+                    />
+                  </Input>
+                ))}
+              </HStack>
             </VStack>
 
             <Button
               size="lg"
               action="primary"
               borderRadius="$lg"
-              isDisabled={otp.length !== 5 || isLoading}
+              isDisabled={otp.join('').length !== 5 || isLoading}
               onPress={handleSubmit}
             >
               <ButtonText>{isLoading ? 'Vérification...' : 'Valider'}</ButtonText>
             </Button>
 
-            <Pressable onPress={() => router.replace('/auth/login')}>
+            <Pressable onPress={() => router.replace('/(auth)/login')}>
               <Text
                 size="sm"
                 color="$primary600"

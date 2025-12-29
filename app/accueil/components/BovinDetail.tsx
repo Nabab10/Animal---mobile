@@ -1,37 +1,15 @@
 import { MaterialIcons } from '@expo/vector-icons';
 import {
   Box,
-  Button,
-  ButtonText,
   Divider,
   HStack,
-  Input,
-  InputField,
   Pressable,
   ScrollView,
   Text,
   VStack,
 } from '@gluestack-ui/themed';
-import { useState } from 'react';
 
 import { Bovin } from './FermeDetail';
-
-type TypeEvenement =
-  | 'Naissance'
-  | 'Vente'
-  | 'Achat'
-  | 'Mort'
-  | 'Abattage'
-  | 'Transfert'
-  | 'Vaccination'
-  | 'Autre';
-
-interface Evenement {
-  id: string;
-  type: TypeEvenement;
-  date: string;
-  description?: string;
-}
 
 interface BovinDetailProps {
   bovin: Bovin;
@@ -39,97 +17,6 @@ interface BovinDetailProps {
 }
 
 export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
-  const [showAddEvent, setShowAddEvent] = useState(false);
-  const [nouvelEvenement, setNouvelEvenement] = useState<{
-    type: TypeEvenement | '';
-    date: string;
-    description: string;
-  }>({
-    type: '',
-    date: new Date().toISOString().split('T')[0],
-    description: '',
-  });
-
-  // Données de démonstration - sera remplacé par des appels API
-  const [evenements] = useState<Evenement[]>([
-    {
-      id: '1',
-      type: 'Naissance',
-      date: '2021-01-15',
-      description: 'Naissance à la ferme',
-    },
-    {
-      id: '2',
-      type: 'Vaccination',
-      date: '2024-01-10',
-      description: 'Vaccination annuelle',
-    },
-  ]);
-
-  const typesEvenements: TypeEvenement[] = [
-    'Naissance',
-    'Vente',
-    'Achat',
-    'Mort',
-    'Abattage',
-    'Transfert',
-    'Autre',
-  ];
-
-  const getEventIcon = (type: TypeEvenement): keyof typeof MaterialIcons.glyphMap => {
-    switch (type) {
-      case 'Naissance':
-        return 'child-care';
-      case 'Vente':
-        return 'attach-money';
-      case 'Achat':
-        return 'shopping-cart';
-      case 'Mort':
-        return 'cancel';
-      case 'Abattage':
-        return 'delete';
-      case 'Transfert':
-        return 'swap-horiz';
-      default:
-        return 'event';
-    }
-  };
-
-  const getEventColor = (type: TypeEvenement) => {
-    switch (type) {
-      case 'Naissance':
-        return '$green600';
-      case 'Vente':
-        return '$blue600';
-      case 'Achat':
-        return '$purple600';
-      case 'Mort':
-        return '$red600';
-      case 'Abattage':
-        return '$red800';
-      case 'Transfert':
-        return '$orange600';
-      default:
-        return '$coolGray600';
-    }
-  };
-
-  const handleAddEvent = () => {
-    if (nouvelEvenement.type && nouvelEvenement.date) {
-      // Ici, vous ajouterez l'appel API plus tard
-      console.log('Nouvel événement:', {
-        bovinId: bovin.id,
-        ...nouvelEvenement,
-      });
-      // Réinitialiser le formulaire
-      setNouvelEvenement({
-        type: '',
-        date: new Date().toISOString().split('T')[0],
-        description: '',
-      });
-      setShowAddEvent(false);
-    }
-  };
 
   const getStatutColor = (statut: Bovin['statut']) => {
     switch (statut) {
@@ -154,6 +41,19 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
         return 'pregnant-woman';
       default:
         return 'help';
+    }
+  };
+
+  // Formater la date de YYYY-MM-DD vers JJ/MM/AAAA
+  const formatDate = (dateString: string): string => {
+    try {
+      const date = new Date(dateString);
+      const day = date.getDate().toString().padStart(2, '0');
+      const month = (date.getMonth() + 1).toString().padStart(2, '0');
+      const year = date.getFullYear();
+      return `${day}/${month}/${year}`;
+    } catch {
+      return dateString; // Retourner la date originale si erreur de parsing
     }
   };
 
@@ -182,7 +82,7 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
   return (
     <Box flex={1} bg="$background0">
       {/* En-tête */}
-      <Box bg="$primary600" pt="$12" pb="$6" px="$4">
+      <Box bg="$primary600" pt="$6" pb="$4" px="$4">
         <HStack alignItems="center" space="md" mb="$4">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
@@ -242,12 +142,16 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
               <Divider />
               <InfoRow icon="category" label="Race" value={bovin.race} />
               <Divider />
-              <InfoRow icon="cake" label="Âge" value={`${bovin.age} ans`} />
+              <InfoRow 
+                icon="cake" 
+                label="Âge" 
+                value={bovin.age_formatted || `${bovin.age} jour${bovin.age > 1 ? 's' : ''}`} 
+              />
               <Divider />
               <InfoRow
                 icon="event"
                 label="Date de naissance"
-                value={bovin.dateNaissance}
+                value={bovin.dateNaissance ? formatDate(bovin.dateNaissance) : undefined}
               />
               <Divider />
               <InfoRow
@@ -255,19 +159,13 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 label="Sexe"
                 value={bovin.sexe || 'Non renseigné'}
               />
-              <Divider />
-              <InfoRow
-                icon="scale"
-                label="Poids (kg)"
-                value={bovin.poids ? `${bovin.poids} kg` : undefined}
-              />
             </VStack>
           </Box>
 
           {/* Informations de santé */}
           <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
             <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
-              Santé et bien-être
+            Suivi sanitaire
             </Text>
             <Divider mb="$3" />
             <VStack space="sm">
@@ -277,12 +175,14 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 value={bovin.statut.charAt(0).toUpperCase() + bovin.statut.slice(1)}
               />
               <Divider />
-              {bovin.maladie && (
-                <>
-                  <InfoRow icon="local-hospital" label="Maladie" value={bovin.maladie} />
-                  <Divider />
-                </>
-              )}
+              <InfoRow icon="local-hospital" label="Maladie" value={bovin.maladie || undefined} />
+              <Divider />
+              <InfoRow
+                icon="medical-services"
+                label="Interventions"
+                value={undefined}
+              />
+              <Divider />
               {bovin.dateDerniereVaccination && (
                 <>
                   <InfoRow
@@ -316,59 +216,149 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
             </VStack>
           </Box>
 
-          {/* Informations reproductives */}
-          {(bovin.statut === 'gestation' ||
-            bovin.dateDerniereInsemination ||
-            bovin.dateAccouchementPrevu ||
-            bovin.nombreVeaux) && (
-            <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
-              <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
-                Informations reproductives
+          {/* Performances zootechniques */}
+          <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
+            <Text size="lg" fontWeight="$bold" color="$text900" mb="$4">
+              Performances zootechniques
+            </Text>
+            <Divider mb="$3" />
+
+            {/* Poids */}
+            <VStack space="sm" mb="$4">
+              <Text size="md" fontWeight="$semibold" color="$text900" mb="$2">
+                Poids
               </Text>
-              <Divider mb="$3" />
-              <VStack space="sm">
-                {bovin.statut === 'gestation' && (
-                  <>
-                    <InfoRow
-                      icon="pregnant-woman"
-                      label="État"
-                      value="En gestation"
-                    />
-                    <Divider />
-                  </>
-                )}
-                {bovin.dateDerniereInsemination && (
-                  <>
-                    <InfoRow
-                      icon="event"
-                      label="Dernière insémination"
-                      value={bovin.dateDerniereInsemination}
-                    />
-                    <Divider />
-                  </>
-                )}
-                {bovin.dateAccouchementPrevu && (
-                  <>
-                    <InfoRow
-                      icon="calendar-today"
-                      label="Date d'accouchement prévu"
-                      value={bovin.dateAccouchementPrevu}
-                    />
-                    <Divider />
-                  </>
-                )}
-                {bovin.nombreVeaux !== undefined && (
-                  <>
-                    <InfoRow
-                      icon="family-restroom"
-                      label="Nombre de veaux"
-                      value={bovin.nombreVeaux}
-                    />
-                  </>
-                )}
-              </VStack>
-            </Box>
-          )}
+              <InfoRow
+                icon="scale"
+                label="Poids naissance (kg)"
+                value={undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="scale"
+                label="Poids au sevrage (kg)"
+                value={undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="scale"
+                label="Poids à 1 an (kg)"
+                value={undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="scale"
+                label="Poids adulte (kg)"
+                value={bovin.poids ? `${bovin.poids} kg` : undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="assessment"
+                label="Note d'état corporel (NEC)"
+                value={undefined}
+              />
+            </VStack>
+
+            {/* Production laitière */}
+            <Divider mb="$3" />
+            <VStack space="sm" mb="$4">
+              <Text size="md" fontWeight="$semibold" color="$text900" mb="$2">
+                Production laitière
+              </Text>
+              <InfoRow
+                icon="water-drop"
+                label="Quantité de lait (L/jour)"
+                value={bovin.productionLaitiere !== undefined ? `${bovin.productionLaitiere} L/jour` : undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="science"
+                label="Qualité du lait"
+                value={undefined}
+              />
+            </VStack>
+
+            {/* Reproduction */}
+            <Divider mb="$3" />
+            <VStack space="sm" mb="$4">
+              <Text size="md" fontWeight="$semibold" color="$text900" mb="$2">
+                Reproduction
+              </Text>
+              <InfoRow
+                icon="vpn-key"
+                label="Type de reproduction"
+                value={undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="pregnant-woman"
+                label="Diagnostic de gestation"
+                value={bovin.statut === 'gestation' ? 'En gestation' : undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="event"
+                label="Dernière insémination"
+                value={bovin.dateDerniereInsemination ? formatDate(bovin.dateDerniereInsemination) : undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="calendar-today"
+                label="Date d'accouchement prévu"
+                value={bovin.dateAccouchementPrevu ? formatDate(bovin.dateAccouchementPrevu) : undefined}
+              />
+              <Divider />
+              <InfoRow
+                icon="family-restroom"
+                label="Nombre total de petits"
+                value={bovin.nombreVeaux !== undefined ? String(bovin.nombreVeaux) : undefined}
+              />
+            </VStack>
+
+            {/* Vêlage (uniquement pour les femelles) */}
+            {bovin.sexe === 'Femelle' && (
+              <>
+                <Divider mb="$3" />
+                <VStack space="sm" mb="$4">
+                  <Text size="md" fontWeight="$semibold" color="$text900" mb="$2">
+                    Vêlage
+                  </Text>
+                  <InfoRow
+                    icon="event"
+                    label="Date de dernier vêlage"
+                    value={undefined}
+                  />
+                  <Divider />
+                  <InfoRow
+                    icon="category"
+                    label="Type de vêlage"
+                    value={undefined}
+                  />
+                  <Divider />
+                  <InfoRow
+                    icon="calendar-today"
+                    label="Âge au vêlage"
+                    value={undefined}
+                  />
+                </VStack>
+              </>
+            )}
+
+            {/* Indicateurs fertilité */}
+            <Divider mb="$3" />
+            <VStack space="sm" mb="$4">
+              <Text size="md" fontWeight="$semibold" color="$text900" mb="$2">
+                Indicateurs fertilité
+              </Text>
+              <InfoRow
+                icon="schedule"
+                label="Intervalle entre vêlages (jours)"
+                value={undefined}
+              />
+            </VStack>
+
+          
+          </Box>
 
           {/* Informations nutritionnelles */}
           {(bovin.regimeAlimentaire || bovin.supplements) && (
@@ -472,182 +462,6 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
             </Box>
           )}
 
-          {/* Section Événements */}
-          <Box bg="$white" borderRadius="$lg" p="$5" borderWidth={1} borderColor="$coolGray200">
-            <HStack justifyContent="space-between" alignItems="center" mb="$2">
-              <Text size="lg" fontWeight="$bold" color="$text900">
-                Événements
-              </Text>
-              <Button
-                size="sm"
-                bg="$primary600"
-                onPress={() => setShowAddEvent(!showAddEvent)}
-              >
-                <MaterialIcons name={showAddEvent ? 'close' : 'add'} size={18} color="#fff" />
-                <ButtonText ml="$2">
-                  {showAddEvent ? 'Annuler' : 'Ajouter'}
-                </ButtonText>
-              </Button>
-            </HStack>
-            <Divider mb="$2" />
-
-            {/* Formulaire d'ajout d'événement */}
-            {showAddEvent && (
-              <Box
-                bg="$coolGray50"
-                borderRadius="$md"
-                p="$4"
-                mb="$4"
-                borderWidth={1}
-                borderColor="$coolGray200"
-              >
-                <VStack space="md">
-                  <VStack space="sm">
-                    <Text size="sm" fontWeight="$semibold" color="$text900">
-                      Type d’événement *
-                    </Text>
-                    <Box flexDirection="row" flexWrap="wrap" gap="$2">
-                      {typesEvenements.map((type) => (
-                        <Pressable
-                          key={type}
-                          onPress={() =>
-                            setNouvelEvenement((prev) => ({ ...prev, type }))
-                          }
-                        >
-                          <Box
-                            bg={
-                              nouvelEvenement.type === type
-                                ? '$primary600'
-                                : '$white'
-                            }
-                            px="$3"
-                            py="$2"
-                            borderRadius="$md"
-                            borderWidth={1}
-                            borderColor={
-                              nouvelEvenement.type === type
-                                ? '$primary600'
-                                : '$coolGray300'
-                            }
-                          >
-                            <Text
-                              color={
-                                nouvelEvenement.type === type
-                                  ? '$white'
-                                  : '$text900'
-                              }
-                              fontWeight="$medium"
-                              size="sm"
-                            >
-                              {type}
-                            </Text>
-                          </Box>
-                        </Pressable>
-                      ))}
-                    </Box>
-                  </VStack>
-
-                  <VStack space="sm">
-                    <Text size="sm" fontWeight="$semibold" color="$text900">
-                      Date *
-                    </Text>
-                    <Input variant="outline" size="md">
-                      <InputField
-                        placeholder="YYYY-MM-DD"
-                        value={nouvelEvenement.date}
-                        onChangeText={(value) =>
-                          setNouvelEvenement((prev) => ({ ...prev, date: value }))
-                        }
-                      />
-                    </Input>
-                  </VStack>
-
-                  <VStack space="sm">
-                    <Text size="sm" fontWeight="$semibold" color="$text900">
-                      Description
-                      <Text size="xs" color="$text500"> (optionnel)</Text>
-                    </Text>
-                    <Input variant="outline" size="md">
-                      <InputField
-                        placeholder="Ajouter une description..."
-                        value={nouvelEvenement.description}
-                        onChangeText={(value) =>
-                          setNouvelEvenement((prev) => ({
-                            ...prev,
-                            description: value,
-                          }))
-                        }
-                        multiline
-                        numberOfLines={3}
-                      />
-                    </Input>
-                  </VStack>
-
-                  <Button size="md" bg="$primary600" onPress={handleAddEvent}>
-                    <MaterialIcons name="save" size={18} color="#fff" />
-                    <ButtonText ml="$2">Enregistrer l’événement</ButtonText>
-                  </Button>
-                </VStack>
-              </Box>
-            )}
-
-            {/* Historique des événements */}
-            <VStack space="sm">
-              {evenements.length === 0 ? (
-                <Box
-                  p="$4"
-                  alignItems="center"
-                  bg="$coolGray50"
-                  borderRadius="$md"
-                >
-                  <MaterialIcons name="event-busy" size={32} color="#999" />
-                  <Text size="sm" color="$text600" mt="$2" textAlign="center">
-                    Aucun événement enregistré
-                  </Text>
-                </Box>
-              ) : (
-                evenements.map((evenement) => (
-                  <Box
-                    key={evenement.id}
-                    bg="$coolGray50"
-                    borderRadius="$md"
-                    p="$3"
-                    borderWidth={1}
-                    borderColor="$coolGray200"
-                  >
-                    <HStack space="md" alignItems="center">
-                      <Box
-                        bg={`${getEventColor(evenement.type)}20`}
-                        p="$2"
-                        borderRadius="$full"
-                      >
-                        <MaterialIcons
-                          name={getEventIcon(evenement.type)}
-                          size={20}
-                          color={getEventColor(evenement.type).replace('$', '#')}
-                        />
-                      </Box>
-                      <VStack flex={1} space="xs">
-                        <HStack justifyContent="space-between" alignItems="center">
-                          <Text size="sm" fontWeight="$semibold" color="$text900">
-                            {evenement.type}
-                          </Text>
-                          <Text size="xs" color="$text600">
-                            {evenement.date}
-                          </Text>
-                        </HStack>
-                        {evenement.description && (
-                          <Text size="xs" color="$text600">
-                            {evenement.description}
-                          </Text>
-                        )}
-                      </VStack>
-                    </HStack>
-                  </Box>
-                ))
-              )}
-            </VStack>
-          </Box>
         </VStack>
       </ScrollView>
     </Box>

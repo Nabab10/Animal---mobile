@@ -34,6 +34,24 @@ type BovinApiResponse = {
 };
 
 
+type CreateBovinData = {
+  numero_identification: string;
+  nom?: string;
+  race: string;
+  sexe: 'male' | 'femelle' | 'Mâle' | 'Femelle';
+  date_naissance: string;
+  ferme_id: string | number;
+  parent_id?: string | number;
+};
+
+type CreateBovinResponse = {
+  success: boolean;
+  message: string;
+  data: {
+    bovin: Bovin;
+  };
+};
+
 export const bovinService = {
   async listByFerme(fermeId: string): Promise<Bovin[]> {
     const token = await storage.getAuthToken();
@@ -43,6 +61,17 @@ export const bovinService = {
     });
 
     return (response.data || []);
+  },
+
+  async create(data: CreateBovinData): Promise<Bovin> {
+    const token = await storage.getAuthToken();
+    const response = await request<CreateBovinResponse>('bovins', {
+      method: 'POST',
+      body: data,
+      token: token ?? undefined,
+    });
+
+    return response.data.bovin;
   },
 };
 

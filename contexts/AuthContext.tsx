@@ -35,6 +35,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const storedUser = await storage.getUserData();
         const token = await storage.getAuthToken();
+        
         if (storedUser && token) {
           setUser(storedUser);
           
@@ -43,10 +44,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             try {
               const freshUser = await authService.getCurrentUser(token);
               setUser(freshUser);
-            } catch (error) {
-              console.log('Could not refresh user, clearing stored session');
-              setUser(null);
-              await storage.clearAuth();
+              await storage.setUserData(freshUser);
+            } catch {
+              console.log('Could not refresh user, using cached data');
             }
           }
         }
@@ -70,12 +70,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(
     async (credentials: LoginCredentials): Promise<AuthLoginResult> => {
+      console.log('inside login');
       setIsLoading(true);
       try {
         const response = await authService.login(credentials);
-        if (response.token && response.user && response.success) {
-          await applyAuthSession({ token: response.token, user: response.user });
-        }
         return response;
       } catch (error: any) {
         throw error;
@@ -83,25 +81,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setIsLoading(false);
       }
     },
-    [applyAuthSession],
+    [],
   );
 
   const logout = useCallback(async () => {
     try {
       setIsLoading(true);
-      const token = await storage.getAuthToken();
-      await authService.logout(token ?? undefined);
+      
+      // Essayer de déconnecter sur le serveur si online
+      if (networkStatus === 'online') {
+        try {
+          const token = await storage.getAuthToken();
+          await authService.logout(token ?? undefined);
+        } catch (error) {
+          console.error('Logout API error:', error);
+          // Continue avec le logout local même si l'API échoue
+        }
+      }
+      
+      // Toujours nettoyer localement
       setUser(null);
       await storage.clearAuth();
     } catch (error) {
       console.error('Logout error:', error);
-      // Clear local state even if API call fails
+      // Clear local state even if there's an error
       setUser(null);
       await storage.clearAuth();
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [networkStatus]);
 
   const refreshUser = useCallback(async () => {
     if (networkStatus === 'online') {

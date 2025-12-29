@@ -1,4 +1,3 @@
-import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { fermeService } from '@/services/fermeService';
 import { Ferme } from '@/types';
@@ -17,7 +16,8 @@ import {
   VStack,
 } from '@gluestack-ui/themed';
 import * as Location from 'expo-location';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Linking } from 'react-native';
 
 interface ModifierFermeProps {
   ferme: Ferme;
@@ -26,7 +26,6 @@ interface ModifierFermeProps {
 }
 
 export default function ModifierFerme({ ferme, onBack, onSuccess }: ModifierFermeProps) {
-  const { networkStatus } = useAuth();
   const { show: showToast } = useToast();
   const [loadingLocation, setLoadingLocation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,13 +45,45 @@ export default function ModifierFerme({ ferme, onBack, onSuccess }: ModifierFerm
       setLoadingLocation(true);
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        showToast({
-          title: 'Permission refusée',
-          description:
-            "La permission d'accéder à la localisation a été refusée. Vous pouvez remplir manuellement les champs.",
-          status: 'error',
-        });
         setLoadingLocation(false);
+        
+        // Vérifier si la permission peut être demandée à nouveau
+        const permissionInfo = await Location.getForegroundPermissionsAsync();
+        
+        if (!permissionInfo.canAskAgain) {
+          // Permission refusée définitivement, ouvrir les paramètres
+          showToast({
+            title: 'Permission refusée',
+            description:
+              "Ouverture des paramètres pour activer la localisation...",
+            status: 'info',
+          });
+          
+          try {
+            await Linking.openSettings();
+          } catch (error) {
+            console.error('Erreur lors de l\'ouverture des paramètres:', error);
+            showToast({
+              title: 'Erreur',
+              description: 'Impossible d\'ouvrir les paramètres. Veuillez les ouvrir manuellement.',
+              status: 'error',
+            });
+          }
+        } else {
+          // Permission refusée mais peut être redemandée, ouvrir quand même les paramètres pour faciliter
+          showToast({
+            title: 'Permission refusée',
+            description:
+              "Ouverture des paramètres pour activer la localisation...",
+            status: 'info',
+          });
+          
+          try {
+            await Linking.openSettings();
+          } catch (error) {
+            console.error('Erreur lors de l\'ouverture des paramètres:', error);
+          }
+        }
         return;
       }
 
@@ -129,25 +160,20 @@ export default function ModifierFerme({ ferme, onBack, onSuccess }: ModifierFerm
       return;
     }
 
-    if (networkStatus === 'offline') {
-      showToast({
-        title: 'Mode hors ligne',
-        description: 'Vous devez être connecté pour modifier une ferme.',
-        status: 'error',
-      });
-      return;
-    }
-    
     try {
       setIsSubmitting(true);
-      const dataToSend = {
+      const dataToSend: any = {
         nom: formData.nom.trim(),
         commune: formData.commune.trim(),
         ville: formData.ville.trim(),
         departement: formData.departement.trim(),
-        latitude: formData.latitude || null,
-        longitude: formData.longitude || null,
       };
+
+      // Inclure latitude et longitude seulement si elles sont renseignées
+      if (formData.latitude && formData.longitude) {
+        dataToSend.latitude = parseFloat(formData.latitude.trim());
+        dataToSend.longitude = parseFloat(formData.longitude.trim());
+      }
       
       const updatedFerme = await fermeService.update(ferme.id, dataToSend);
       showToast({
@@ -393,7 +419,7 @@ export default function ModifierFerme({ ferme, onBack, onSuccess }: ModifierFerm
             onPress={handleSubmit}
             mt="$4"
             mb="$6"
-            isDisabled={isSubmitting || networkStatus === 'offline'}
+            isDisabled={isSubmitting}
           >
             {isSubmitting ? (
               <>

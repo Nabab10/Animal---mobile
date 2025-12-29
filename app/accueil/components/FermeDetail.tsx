@@ -12,8 +12,8 @@ import {
   VStack,
 } from '@gluestack-ui/themed';
 import { useEffect, useMemo, useState } from 'react';
+import { Image } from 'react-native';
 
-import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { bovinService } from '@/services/bovinService';
 import { Ferme } from '@/types';
@@ -23,7 +23,10 @@ export interface Bovin {
   id: string;
   nom: string;
   numeroIdentification: string;
-  age: number;
+  age: number; // Age en jours
+  age_years?: number; // Années complètes
+  age_days?: number; // Jours restants
+  age_formatted?: string; // Format lisible (ex: "1 an 3 jours" ou "3 jours")
   race: string;
   statut: 'sain' | 'malade' | 'gestation';
   dateNaissance?: string;
@@ -58,7 +61,6 @@ export default function FermeDetail({
   onAddBovin,
   onSelectBovin,
 }: FermeDetailProps) {
-  const { networkStatus } = useAuth();
   const { show: showToast } = useToast();
   const [bovins, setBovins] = useState<Bovin[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -66,12 +68,6 @@ export default function FermeDetail({
 
   // Fonction pour charger les bovins
   const loadBovins = async () => {
-    if (networkStatus === 'offline') {
-      setError('Mode hors ligne - impossible de charger les bovins');
-      setIsLoading(false);
-      return;
-    }
-
     setIsLoading(true);
     setError(null);
     try {
@@ -81,7 +77,10 @@ export default function FermeDetail({
         id: String(b.id),
         nom: b.nom || '',
         numeroIdentification: b.numero_identification || '',
-        age: b.age || 0,
+        age: b.age || 0, // Age en jours
+        age_years: b.age_years,
+        age_days: b.age_days,
+        age_formatted: b.age_formatted || `${b.age || 0} jour${(b.age || 0) > 1 ? 's' : ''}`,
         race: b.race || '',
         statut: b.statut || 'sain',
         dateNaissance: b.date_naissance,
@@ -156,23 +155,11 @@ export default function FermeDetail({
     }
   };
 
-  const getStatutIcon = (statut: Bovin['statut']) => {
-    switch (statut) {
-      case 'sain':
-        return 'check-circle';
-      case 'malade':
-        return 'health-and-safety';
-      case 'gestation':
-        return 'pregnant-woman';
-      default:
-        return 'help';
-    }
-  };
 
   return (
     <Box flex={1} bg="$background0">
       {/* En-tête */}
-      <Box bg="$primary600" pt="$12" pb="$4" px="$4">
+      <Box bg="$primary600" pt="$6" pb="$4" px="$4">
         <HStack alignItems="center" space="md" mb="$4">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
@@ -189,7 +176,6 @@ export default function FermeDetail({
             </HStack>
           </VStack>
         </HStack>
-
       </Box>
 
       {/* Liste des bovins */}
@@ -197,7 +183,7 @@ export default function FermeDetail({
         <VStack space="md">
           <HStack justifyContent="space-between" alignItems="center" mb="$2">
             <Text size="lg" fontWeight="$bold" color="$text900">
-              Liste des bovins
+              Listes des bovins
             </Text>
             <Button
               size="sm"
@@ -273,19 +259,19 @@ export default function FermeDetail({
                   borderColor="$coolGray200"
                 >
                 <HStack space="lg" alignItems="center">
-                  {/* Icône statut */}
+                  {/* Image bovin */}
                   <Box
                     w={50}
                     h={50}
-                    bg={`${getStatutColor(bovin.statut)}20`}
                     borderRadius="$full"
+                    overflow="hidden"
                     alignItems="center"
                     justifyContent="center"
                   >
-                    <MaterialIcons
-                      name={getStatutIcon(bovin.statut)}
-                      size={24}
-                      color={getStatutColor(bovin.statut).replace('$', '#')}
+                    <Image
+                      source={require('../../../assets/images/bovins.png')}
+                      style={{ width: 50, height: 50 }}
+                      resizeMode="cover"
                     />
                   </Box>
 
@@ -304,7 +290,7 @@ export default function FermeDetail({
                       <HStack space="xs" alignItems="center">
                         <MaterialIcons name="cake" size={14} color="#666" />
                         <Text size="sm" color="$text600">
-                          {bovin.age} ans
+                          {bovin.age_formatted || `${bovin.age} jour${bovin.age > 1 ? 's' : ''}`}
                         </Text>
                       </HStack>
                     </HStack>

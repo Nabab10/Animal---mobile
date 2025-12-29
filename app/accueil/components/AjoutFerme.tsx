@@ -1,4 +1,3 @@
-import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { fermeService } from '@/services/fermeService';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -6,17 +5,29 @@ import {
   Box,
   Button,
   ButtonText,
+  ChevronDownIcon,
   HStack,
   Input,
   InputField,
   Pressable,
   ScrollView,
+  Select,
+  SelectBackdrop,
+  SelectContent,
+  SelectDragIndicator,
+  SelectDragIndicatorWrapper,
+  SelectIcon,
+  SelectInput,
+  SelectItem,
+  SelectPortal,
+  SelectTrigger,
   Spinner,
   Text,
   VStack,
 } from '@gluestack-ui/themed';
 import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
+import { Linking } from 'react-native';
 
 interface AjoutFermeProps {
   onBack: () => void;
@@ -29,8 +40,23 @@ interface AjoutFermeProps {
   }) => void;
 }
 
+// Liste des 12 départements du Bénin
+const DEPARTEMENTS_BENIN = [
+  'Alibori',
+  'Atacora',
+  'Atlantique',
+  'Borgou',
+  'Collines',
+  'Couffo',
+  'Donga',
+  'Littoral',
+  'Mono',
+  'Ouémé',
+  'Plateau',
+  'Zou',
+];
+
 export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
-  const { networkStatus } = useAuth();
   const { show: showToast } = useToast();
   const [loadingLocation, setLoadingLocation] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -55,13 +81,45 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
       setLoadingLocation(true);
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        showToast({
-          title: 'Permission refusée',
-          description:
-            "La permission d'accéder à la localisation a été refusée. Vous pouvez remplir manuellement les champs.",
-          status: 'error',
-        });
         setLoadingLocation(false);
+        
+        // Vérifier si la permission peut être demandée à nouveau
+        const permissionInfo = await Location.getForegroundPermissionsAsync();
+        
+        if (!permissionInfo.canAskAgain) {
+          // Permission refusée définitivement, ouvrir les paramètres
+          showToast({
+            title: 'Permission refusée',
+            description:
+              "Ouverture des paramètres pour activer la localisation...",
+            status: 'info',
+          });
+          
+          try {
+            await Linking.openSettings();
+          } catch (error) {
+            console.error('Erreur lors de l\'ouverture des paramètres:', error);
+            showToast({
+              title: 'Erreur',
+              description: 'Impossible d\'ouvrir les paramètres. Veuillez les ouvrir manuellement.',
+              status: 'error',
+            });
+          }
+        } else {
+          // Permission refusée mais peut être redemandée, ouvrir quand même les paramètres pour faciliter
+          showToast({
+            title: 'Permission refusée',
+            description:
+              "Ouverture des paramètres pour activer la localisation...",
+            status: 'info',
+          });
+          
+          try {
+            await Linking.openSettings();
+          } catch (error) {
+            console.error('Erreur lors de l\'ouverture des paramètres:', error);
+          }
+        }
         return;
       }
 
@@ -129,6 +187,25 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
     if (!formData.ville.trim()) {
       newErrors.ville = 'La ville est requise';
     }
+
+    if (!formData.latitude || !formData.latitude.trim()) {
+      newErrors.latitude = 'La latitude est requise';
+    } else {
+      const lat = parseFloat(formData.latitude);
+      if (isNaN(lat) || lat < -90 || lat > 90) {
+        newErrors.latitude = 'La latitude doit être un nombre entre -90 et 90';
+      }
+    }
+
+    if (!formData.longitude || !formData.longitude.trim()) {
+      newErrors.longitude = 'La longitude est requise';
+    } else {
+      const lng = parseFloat(formData.longitude);
+      if (isNaN(lng) || lng < -180 || lng > 180) {
+        newErrors.longitude = 'La longitude doit être un nombre entre -180 et 180';
+      }
+    }
+
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -137,24 +214,16 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
     if (!validateForm()) {
       return;
     }
-
-    if (networkStatus === 'offline') {
-      showToast({
-        title: 'Mode hors ligne',
-        description: 'Vous devez être connecté pour ajouter une ferme.',
-        status: 'error',
-      });
-      return;
-    }
     
     try {
+      setIsSubmitting(true);
       const dataToSend = {
         nom: formData.nom.trim(),
         commune: formData.commune.trim(),
         ville: formData.ville.trim(),
         departement: formData.departement.trim(),
-        latitude: formData.latitude || null,
-        longitude: formData.longitude || null,
+        latitude: parseFloat(formData.latitude.trim()),
+        longitude: parseFloat(formData.longitude.trim()),
       };
       console.log('dataToSend', dataToSend);
       
@@ -193,9 +262,12 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
             : error.data.errors[key];
         });
         setErrors(validationErrors);
+        
+        // Afficher le premier message d'erreur spécifique
+        const firstError = Object.values(validationErrors)[0];
         showToast({
           title: 'Erreur de validation',
-          description: 'Veuillez corriger les erreurs dans le formulaire.',
+          description: firstError || 'Veuillez corriger les erreurs dans le formulaire.',
           status: 'error',
         });
       } else {
@@ -347,18 +419,40 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
             <Text size="sm" fontWeight="$semibold" color="$text900">
               Département *
             </Text>
-            <Input
-              variant="outline"
-              size="lg"
+            <Select
+              selectedValue={formData.departement}
+              onValueChange={(value) => updateField('departement', value)}
               isInvalid={!!errors.departement}
-              borderColor={errors.departement ? '$error500' : '$coolGray300'}
             >
-              <InputField
-                placeholder="Ex: Atlantique"
-                value={formData.departement}
-                onChangeText={(value) => updateField('departement', value)}
-              />
-            </Input>
+              <SelectTrigger>
+                <HStack
+                  alignItems="center"
+                  justifyContent="space-between"
+                  px="$3"
+                  py="$3"
+                  borderRadius="$md"
+                  borderWidth={1}
+                  borderColor={errors.departement ? '$error500' : '$coolGray300'}
+                  bg="$white"
+                >
+                  <SelectInput 
+                    placeholder={formData.departement || 'Sélectionner un département'} 
+                  />
+                  <SelectIcon mr="$2" as={ChevronDownIcon} />
+                </HStack>
+              </SelectTrigger>
+              <SelectPortal>
+                <SelectBackdrop />
+                <SelectContent>
+                  <SelectDragIndicatorWrapper>
+                    <SelectDragIndicator />
+                  </SelectDragIndicatorWrapper>
+                  {DEPARTEMENTS_BENIN.map((dept: string) => (
+                    <SelectItem key={dept} label={dept} value={dept} />
+                  ))}
+                </SelectContent>
+              </SelectPortal>
+            </Select>
             {errors.departement && (
               <Text size="xs" color="$error500">
                 {errors.departement}
@@ -367,40 +461,69 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
           </VStack>
 
 
-          {/* Coordonnées GPS (grisées, remplies automatiquement) */}
-          {formData.latitude && formData.longitude && (
-            <Box bg="$coolGray50" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
-              <Text size="sm" fontWeight="$semibold" color="$text900" mb="$3">
-                Coordonnées GPS
-              </Text>
-              <HStack space="md">
-                <VStack flex={1} space="sm">
-                  <Text size="xs" color="$text600">
-                    Latitude
+          {/* Coordonnées GPS (obligatoires) */}
+          <Box bg="$white" borderRadius="$lg" p="$4" borderWidth={1} borderColor="$coolGray200">
+            <Text size="sm" fontWeight="$semibold" color="$text900" mb="$3">
+              Coordonnées GPS *
+            </Text>
+            <HStack space="md">
+              <VStack flex={1} space="sm">
+                <Text size="xs" color="$text600">
+                  Latitude *
+                </Text>
+                <Input 
+                  variant="outline" 
+                  size="lg" 
+                  isInvalid={!!errors.latitude}
+                  borderColor={errors.latitude ? '$error500' : '$coolGray300'}
+                  isDisabled
+                  bg="$coolGray100"
+                >
+                  <InputField
+                    value={formData.latitude}
+                    editable={false}
+                    placeholder="Ex: 6.3725"
+                    keyboardType="numeric"
+                    color="$text600"
+                  />
+                </Input>
+                {errors.latitude && (
+                  <Text size="xs" color="$error500">
+                    {errors.latitude}
                   </Text>
-                  <Input variant="outline" size="lg" isDisabled bg="$coolGray100">
-                    <InputField
-                      value={formData.latitude}
-                      editable={false}
-                      color="$text600"
-                    />
-                  </Input>
-                </VStack>
-                <VStack flex={1} space="sm">
-                  <Text size="xs" color="$text600">
-                    Longitude
+                )}
+              </VStack>
+              <VStack flex={1} space="sm">
+                <Text size="xs" color="$text600">
+                  Longitude *
+                </Text>
+                <Input 
+                  variant="outline" 
+                  size="lg" 
+                  isInvalid={!!errors.longitude}
+                  borderColor={errors.longitude ? '$error500' : '$coolGray300'}
+                  isDisabled
+                  bg="$coolGray100"
+                >
+                  <InputField
+                    value={formData.longitude}
+                    editable={false}
+                    placeholder="Ex: 2.3545"
+                    keyboardType="numeric"
+                    color="$text600"
+                  />
+                </Input>
+                {errors.longitude && (
+                  <Text size="xs" color="$error500">
+                    {errors.longitude}
                   </Text>
-                  <Input variant="outline" size="lg" isDisabled bg="$coolGray100">
-                    <InputField
-                      value={formData.longitude}
-                      editable={false}
-                      color="$text600"
-                    />
-                  </Input>
-                </VStack>
-              </HStack>
-            </Box>
-          )}
+                )}
+              </VStack>
+            </HStack>
+            <Text size="xs" color="$text500" mt="$2">
+              Utilisez le bouton Localiser pour remplir automatiquement ces champs
+            </Text>
+          </Box>
 
           {/* Bouton de soumission */}
           <Button
@@ -409,7 +532,7 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
             onPress={handleSubmit}
             mt="$4"
             mb="$6"
-            isDisabled={isSubmitting || networkStatus === 'offline'}
+            isDisabled={isSubmitting}
           >
             {isSubmitting ? (
               <>

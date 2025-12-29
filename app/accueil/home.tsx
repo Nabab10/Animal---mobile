@@ -1,4 +1,3 @@
-import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/useToast';
 import { fermeService } from '@/services/fermeService';
 import { Ferme } from '@/types';
@@ -32,7 +31,6 @@ export default function Home({ onSelectFerme, onAddFerme, onModifyFerme }: HomeP
     require('../../assets/images/images.jpeg'),
   ];
 
-  const { networkStatus } = useAuth();
   const { show: showToast } = useToast();
 
   const [fermes, setFermes] = useState<Ferme[]>([]);
@@ -50,12 +48,6 @@ export default function Home({ onSelectFerme, onAddFerme, onModifyFerme }: HomeP
   const loadFermes = useCallback(async () => {
     if (isFetchingRef.current) return;
     isFetchingRef.current = true;
-    if (networkStatus === 'offline') {
-      setError('Mode hors ligne - impossible de charger les fermes');
-      setIsLoading(false);
-      isFetchingRef.current = false;
-      return;
-    }
     setIsLoading(true);
     setError(null);
     try {
@@ -74,27 +66,14 @@ export default function Home({ onSelectFerme, onAddFerme, onModifyFerme }: HomeP
       setIsLoading(false);
       isFetchingRef.current = false;
     }
-  }, [networkStatus]);
+  }, []);
 
   // Charger une seule fois au montage
   useEffect(() => {
-    if (!hasLoadedRef.current && networkStatus !== 'offline') {
+    if (!hasLoadedRef.current) {
       loadFermes();
     }
-  }, [loadFermes, networkStatus]);
-
- 
-  const prevNetworkStatusRef = useRef(networkStatus);
-  useEffect(() => {
-    if (
-      prevNetworkStatusRef.current === 'offline' &&
-      networkStatus === 'online' &&
-      !isFetchingRef.current
-    ) {
-      loadFermes();
-    }
-    prevNetworkStatusRef.current = networkStatus;
-  }, [networkStatus, loadFermes]);
+  }, [loadFermes]);
 
   return (
     <Box flex={1} bg="$background0">

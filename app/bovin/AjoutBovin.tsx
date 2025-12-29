@@ -19,11 +19,14 @@ import {
   SelectItem,
   SelectPortal,
   SelectTrigger,
+  Spinner,
   Text,
   VStack,
 } from '@gluestack-ui/themed';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
+import { useToast } from '@/hooks/useToast';
+import { bovinService } from '@/services/bovinService';
 import { Ferme } from '@/types';
 import QRCodeScanner from './components/QRCodeScanner';
 
@@ -38,16 +41,42 @@ export default function AjoutBovin({
   onBack,
   onSuccess,
 }: AjoutBovinProps) {
+  const toast = useToast();
   const [showScanner, setShowScanner] = useState(false);
+  const [numeroIdentificationLocked, setNumeroIdentificationLocked] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bovins, setBovins] = useState<{ id: string; nom: string; numero_identification: string }[]>([]);
+  const [loadingBovins, setLoadingBovins] = useState(false);
   const [formData, setFormData] = useState({
     nom: '',
     numeroIdentification: '',
     race: '',
+    sexe: '',
     dateNaissance: '',
-    statut: 'sain' as 'sain' | 'malade' | 'gestation',
+    parentId: '',
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Charger la liste des bovins pour le select parent
+  useEffect(() => {
+    const loadBovins = async () => {
+      try {
+        setLoadingBovins(true);
+        const data = await bovinService.listByFerme(ferme.id);
+        setBovins(data.map(bovin => ({
+          id: bovin.id,
+          nom: bovin.nom || bovin.numero_identification,
+          numero_identification: bovin.numero_identification,
+        })));
+      } catch (error) {
+        console.error('Erreur lors du chargement des bovins:', error);
+      } finally {
+        setLoadingBovins(false);
+      }
+    };
+    loadBovins();
+  }, [ferme.id]);
 
   const races = [
     'Holstein',
@@ -59,8 +88,37 @@ export default function AjoutBovin({
     'Autre',
   ];
 
+  const extractBovinIdFromUrl = (url: string): string | null => {
+    try {
+      if (!url.includes('http://') && !url.includes('https://')) {
+        return null;
+      }
+      let match = url.match(/\/boeufs\/([^\/\?#]+)/i);
+      if (match && match[1]) {
+        return match[1];
+      }
+    
+      match = url.match(/\/([^\/\?#]+)\/?$/);
+      if (match && match[1]) {
+        return match[1];
+      }
+      return null;
+    } catch (error) {
+      console.error('❌ [extractBovinIdFromUrl] Erreur:', error);
+      return null;
+    }
+  };
+
   const handleQRScan = (data: string) => {
-    setFormData((prev) => ({ ...prev, numeroIdentification: data }));
+    const bovinId = extractBovinIdFromUrl(data);
+    
+    if (bovinId) {
+      setFormData((prev) => ({ ...prev, numeroIdentification: bovinId }));
+      setNumeroIdentificationLocked(true);
+    } else {
+      setFormData((prev) => ({ ...prev, numeroIdentification: data }));
+      setNumeroIdentificationLocked(false);
+    }
     setShowScanner(false);
   };
 
@@ -73,6 +131,10 @@ export default function AjoutBovin({
 
     if (!formData.race.trim()) {
       newErrors.race = 'La race est requise';
+    }
+
+    if (!formData.sexe.trim()) {
+      newErrors.sexe = 'Le sexe est requis';
     }
 
     if (!formData.dateNaissance.trim()) {
@@ -98,7 +160,6 @@ export default function AjoutBovin({
           newErrors.dateNaissance = 'Date invalide';
         }
         
-        // Vérifier que la date n'est pas dans le futur
         if (date > new Date()) {
           newErrors.dateNaissance = 'La date de naissance ne peut pas être dans le futur';
         }
@@ -109,23 +170,78 @@ export default function AjoutBovin({
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = () => {
-    if (validateForm()) {
-      // Convertir la date au format ISO pour l'API
-      const dateISO = convertDateToISO(formData.dateNaissance);
-      const dataToSend = {
-        ...formData,
-        dateNaissance: dateISO,
-        fermeId: ferme.id,
-      };
-      
-      // Ici, vous ajouterez l'appel API plus tard
-      console.log('Données du bovin:', dataToSend);
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      return;
+    }
 
-      // Simulation d'un succès
+    try {
+      setIsSubmitting(true);
+      const dateISO = convertDateToISO(formData.dateNaissance);
+      
+     
+      const dataToSend: any = {
+        numero_identification: formData.numeroIdentification.trim(),
+        nom: formData.nom.trim() || undefined,
+        race: formData.race.trim(),
+        sexe: formData.sexe as 'male' | 'femelle',
+        date_naissance: dateISO,
+        ferme_id: ferme.id,
+      };
+
+      // Ajouter parent_id seulement si un parent est sélectionné
+      if (formData.parentId && typeof formData.parentId === 'string' && formData.parentId.trim()) {
+        dataToSend.parent_id = formData.parentId;
+      }
+      await bovinService.create(dataToSend);
+      toast.show({
+        title: 'Succès',
+        description: 'Le bovin a été ajouté avec succès.',
+        status: 'success',
+      });
+
       if (onSuccess) {
         onSuccess();
       }
+    } catch (error: any) {
+      console.error('Erreur lors de la création du bovin:', error);
+      const errorMessage =
+        error?.data?.message ||
+        error?.message ||
+        'Erreur lors de la création du bovin. Veuillez réessayer.';
+      if (error?.data?.errors) {
+        const validationErrors: Record<string, string> = {};
+        // Mapper les clés snake_case du backend vers camelCase du formulaire
+        const keyMapping: Record<string, string> = {
+          'numero_identification': 'numeroIdentification',
+          'date_naissance': 'dateNaissance',
+          'ferme_id': 'fermeId',
+        };
+
+        Object.keys(error.data.errors).forEach((key) => {
+          const mappedKey = keyMapping[key] || key;
+          validationErrors[mappedKey] = Array.isArray(error.data.errors[key])
+            ? error.data.errors[key][0]
+            : error.data.errors[key];
+        });
+        setErrors(validationErrors);
+        
+        // Afficher un message toast avec le premier champ en erreur
+        const firstError = Object.values(validationErrors)[0];
+        toast.show({
+          title: 'Erreur de validation',
+          description: firstError || 'Veuillez corriger les erreurs dans le formulaire.',
+          status: 'error',
+        });
+      } else {
+        toast.show({
+          title: 'Erreur',
+          description: errorMessage,
+          status: 'error',
+        });
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -137,13 +253,9 @@ export default function AjoutBovin({
   };
 
   const formatDateInput = (text: string) => {
-    // Supprimer tout ce qui n'est pas un chiffre
     const numbers = text.replace(/\D/g, '');
-    
-    // Limiter à 8 chiffres (JJMMAAAA)
     const limited = numbers.slice(0, 8);
-    
-    // Formater comme JJ/MM/AAAA
+  
     if (limited.length <= 2) {
       return limited;
     } else if (limited.length <= 4) {
@@ -159,7 +271,6 @@ export default function AjoutBovin({
   };
 
   const convertDateToISO = (dateStr: string): string => {
-    // Convertir de JJ/MM/AAAA à YYYY-MM-DD
     const parts = dateStr.split('/');
     if (parts.length === 3) {
       const [day, month, year] = parts;
@@ -183,7 +294,7 @@ export default function AjoutBovin({
   return (
     <Box flex={1} bg="$background0">
       {/* En-tête */}
-      <Box bg="$primary600" pt="$12" pb="$4" px="$4">
+      <Box bg="$primary600" pt="$6" pb="$4" px="$4">
         <HStack alignItems="center" space="md">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
@@ -235,6 +346,8 @@ export default function AjoutBovin({
                   borderColor={
                     errors.numeroIdentification ? '$error500' : '$coolGray300'
                   }
+                  isDisabled={numeroIdentificationLocked}
+                  bg={numeroIdentificationLocked ? '$coolGray100' : '$white'}
                 >
                   <InputField
                     placeholder="Ex: BV-001 ou scannez le QR code"
@@ -242,11 +355,36 @@ export default function AjoutBovin({
                     onChangeText={(value) =>
                       updateField('numeroIdentification', value)
                     }
+                    editable={!numeroIdentificationLocked}
                   />
                 </Input>
                 {errors.numeroIdentification && (
                   <Text size="xs" color="$error500">
                     {errors.numeroIdentification}
+                  </Text>
+                )}
+              </VStack>
+
+              {/* Nom (facultatif) */}
+              <VStack space="sm">
+                <Text size="sm" fontWeight="$semibold" color="$text900">
+                  Nom
+                </Text>
+                <Input
+                  variant="outline"
+                  size="lg"
+                  isInvalid={!!errors.nom}
+                  borderColor={errors.nom ? '$error500' : '$coolGray300'}
+                >
+                  <InputField
+                    placeholder="Ex: Belle"
+                    value={formData.nom}
+                    onChangeText={(value) => updateField('nom', value)}
+                  />
+                </Input>
+                {errors.nom && (
+                  <Text size="xs" color="$error500">
+                    {errors.nom}
                   </Text>
                 )}
               </VStack>
@@ -291,6 +429,98 @@ export default function AjoutBovin({
                 {errors.race && (
                   <Text size="xs" color="$error500">
                     {errors.race}
+                  </Text>
+                )}
+              </VStack>
+
+              {/* Sexe */}
+              <VStack space="sm">
+                <Text size="sm" fontWeight="$semibold" color="$text900">
+                  Sexe *
+                </Text>
+                <Select
+                  selectedValue={formData.sexe}
+                  onValueChange={(value) => updateField('sexe', value)}
+                  isInvalid={!!errors.sexe}
+                >
+                  <SelectTrigger>
+                    <HStack
+                      alignItems="center"
+                      justifyContent="space-between"
+                      px="$3"
+                      py="$3"
+                      borderRadius="$md"
+                      borderWidth={1}
+                      borderColor={errors.sexe ? '$error500' : '$coolGray300'}
+                      bg="$white"
+                    >
+                      <SelectInput placeholder="Sélectionnez le sexe" />
+                      <SelectIcon mr="$2" as={ChevronDownIcon} />
+                    </HStack>
+                  </SelectTrigger>
+                  <SelectPortal>
+                    <SelectBackdrop />
+                    <SelectContent>
+                      <SelectDragIndicatorWrapper>
+                        <SelectDragIndicator />
+                      </SelectDragIndicatorWrapper>
+                      <SelectItem label="Mâle" value="male" />
+                      <SelectItem label="Femelle" value="femelle" />
+                    </SelectContent>
+                  </SelectPortal>
+                </Select>
+                {errors.sexe && (
+                  <Text size="xs" color="$error500">
+                    {errors.sexe}
+                  </Text>
+                )}
+              </VStack>
+
+              {/* Parent (optionnel) */}
+              <VStack space="sm">
+                <Text size="sm" fontWeight="$semibold" color="$text900">
+                  Parent
+                </Text>
+                <Select
+                  selectedValue={formData.parentId}
+                  onValueChange={(value) => updateField('parentId', value)}
+                  isInvalid={!!errors.parentId}
+                >
+                  <SelectTrigger>
+                    <HStack
+                      alignItems="center"
+                      justifyContent="space-between"
+                      px="$3"
+                      py="$3"
+                      borderRadius="$md"
+                      borderWidth={1}
+                      borderColor={errors.parentId ? '$error500' : '$coolGray300'}
+                      bg="$white"
+                    >
+                      <SelectInput placeholder={loadingBovins ? "Chargement..." : "Sélectionnez un parent (optionnel)"} />
+                      <SelectIcon mr="$2" as={ChevronDownIcon} />
+                    </HStack>
+                  </SelectTrigger>
+                  <SelectPortal>
+                    <SelectBackdrop />
+                    <SelectContent>
+                      <SelectDragIndicatorWrapper>
+                        <SelectDragIndicator />
+                      </SelectDragIndicatorWrapper>
+                      <SelectItem label="Aucun parent" value="" />
+                      {bovins.map((bovin) => (
+                        <SelectItem 
+                          key={bovin.id} 
+                          label={`${bovin.nom} (${bovin.numero_identification})`} 
+                          value={bovin.id} 
+                        />
+                      ))}
+                    </SelectContent>
+                  </SelectPortal>
+                </Select>
+                {errors.parentId && (
+                  <Text size="xs" color="$error500">
+                    {errors.parentId}
                   </Text>
                 )}
               </VStack>
@@ -346,9 +576,19 @@ export default function AjoutBovin({
             bg="$primary600"
             onPress={handleSubmit}
             mb="$6"
+            isDisabled={isSubmitting}
           >
-            <MaterialIcons name="save" size={20} color="#fff" />
-            <ButtonText ml="$2">Enregistrer le bovin</ButtonText>
+            {isSubmitting ? (
+              <>
+                <Spinner size="small" color="$white" />
+                <ButtonText ml="$2">Enregistrement...</ButtonText>
+              </>
+            ) : (
+              <>
+                <MaterialIcons name="save" size={20} color="#fff" />
+                <ButtonText ml="$2">Enregistrer le bovin</ButtonText>
+              </>
+            )}
           </Button>
         </VStack>
       </ScrollView>

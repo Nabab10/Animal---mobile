@@ -102,10 +102,19 @@ export default function Profil() {
     );
   }
 
-  const displayName =
-    user?.prenom || user?.nom
-      ? `${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim()
-      : user?.name || 'Utilisateur';
+
+  const displayName = (() => {
+    if (user?.prenom || user?.nom) {
+      return `${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim();
+    }
+    if (user?.name) {
+      return user.name;
+    }
+    if (user?.nom) {
+      return user.nom;
+    }
+    return 'Utilisateur';
+  })();
   const displayEmail = user?.email || 'Email non renseigné';
   const displayPhone = user?.telephone || user?.phone || 'Téléphone non renseigné';
   const displayRoles = user?.roles?.length ? user.roles.join(', ') : 'Rôle non renseigné';

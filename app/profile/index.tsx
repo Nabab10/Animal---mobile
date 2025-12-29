@@ -1,30 +1,42 @@
+import { useAuth } from '@/contexts/AuthContext';
+import { useToast } from '@/hooks/useToast';
+import { MaterialIcons } from '@expo/vector-icons';
 import {
-  Box,
-  Button,
-  ButtonText,
-  Center,
-  Heading,
-  HStack,
-  Text,
-  VStack,
   Avatar,
   AvatarBadge,
   AvatarFallbackText,
   AvatarImage,
-  Pressable,
+  Box,
+  Button,
+  ButtonText,
+  Center,
   Divider,
+  Heading,
+  HStack,
+  Pressable,
   ScrollView,
+  Text,
+  VStack,
 } from '@gluestack-ui/themed';
-import { MaterialIcons } from '@expo/vector-icons';
-import React from 'react';
 import { useRouter } from 'expo-router';
-import { useAuth } from '@/contexts/AuthContext';
-import { useToast } from '@/hooks/useToast';
 
 export default function ProfileScreen() {
   const { user, logout, networkStatus } = useAuth();
   const toast = useToast();
   const router = useRouter();
+
+  const getDisplayName = () => {
+    if (user?.prenom || user?.nom) {
+      return `${user?.prenom ?? ''} ${user?.nom ?? ''}`.trim();
+    }
+    if (user?.name) {
+      return user.name;
+    }
+    if (user?.nom) {
+      return user.nom;
+    }
+    return 'Utilisateur';
+  };
 
   const handleLogout = async () => {
     try {
@@ -34,8 +46,8 @@ export default function ProfileScreen() {
         description: 'À bientôt !',
         status: 'success',
       });
-      router.replace('login');
-    } catch (error: any) {
+      router.replace('/(auth)/login');
+    } catch {
       toast.show({
         title: 'Erreur',
         description: 'Une erreur est survenue lors de la déconnexion',
@@ -55,16 +67,6 @@ export default function ProfileScreen() {
 
   const menuItems = [
     {
-      icon: 'person',
-      label: 'Mon profil',
-      onPress: () => {},
-    },
-    {
-      icon: 'settings',
-      label: 'Paramètres',
-      onPress: () => {},
-    },
-    {
       icon: 'help',
       label: 'Aide & Support',
       onPress: () => {},
@@ -77,7 +79,11 @@ export default function ProfileScreen() {
   ];
 
   return (
-    <ScrollView bg="$background0" flex={1}>
+    <ScrollView 
+      bg="$background0" 
+      flex={1}
+      contentContainerStyle={{ paddingBottom: 80 }}
+    >
       <VStack space="lg" pb="$8">
         {/* Header with Avatar */}
         <Box bg="$primary500" pt="$12" pb="$8" px="$6">
@@ -85,9 +91,9 @@ export default function ProfileScreen() {
             <Box position="relative">
               <Avatar size="2xl" bg="$primary600">
                 {user?.avatar ? (
-                  <AvatarImage source={{ uri: user.avatar }} alt={user.name} />
+                  <AvatarImage source={{ uri: user.avatar }} alt={getDisplayName()} />
                 ) : (
-                  <AvatarFallbackText>{getInitials(user?.name || 'U')}</AvatarFallbackText>
+                  <AvatarFallbackText>{getInitials(getDisplayName())}</AvatarFallbackText>
                 )}
                 <AvatarBadge
                   bg="$success500"
@@ -114,11 +120,16 @@ export default function ProfileScreen() {
 
             <VStack space="xs" alignItems="center">
               <Heading size="xl" color="$white">
-                {user?.name || 'Utilisateur'}
+                {getDisplayName()}
               </Heading>
               {user?.email && (
                 <Text size="md" color="$primary100">
                   {user.email}
+                </Text>
+              )}
+              {user?.roles && user.roles.length > 0 && (
+                <Text size="sm" color="$primary200" fontWeight="$medium">
+                  {Array.isArray(user.roles) ? user.roles.join(', ') : user.roles}
                 </Text>
               )}
               {user?.phone && (
@@ -129,22 +140,23 @@ export default function ProfileScreen() {
             </VStack>
 
             {/* Network Status Badge */}
-            {networkStatus === 'offline' && (
-              <Box
-                bg="$warning500"
-                borderRadius="$full"
-                px="$4"
-                py="$2"
-                flexDirection="row"
-                alignItems="center"
-                space="xs"
-              >
-                <MaterialIcons name="wifi-off" size={16} color="#fff" />
-                <Text size="xs" color="$white" fontWeight="$medium">
-                  Mode hors ligne
-                </Text>
-              </Box>
-            )}
+            <Box
+              bg={networkStatus === 'offline' ? '$warning500' : '$success500'}
+              borderRadius="$full"
+              px="$4"
+              py="$2"
+              flexDirection="row"
+              alignItems="center"
+            >
+              <MaterialIcons 
+                name={networkStatus === 'offline' ? 'wifi-off' : 'wifi'} 
+                size={16} 
+                color="#fff" 
+              />
+              <Text size="xs" color="$white" fontWeight="$medium" ml="$2">
+                {networkStatus === 'offline' ? 'Mode hors ligne' : 'En ligne'}
+              </Text>
+            </Box>
           </VStack>
         </Box>
 

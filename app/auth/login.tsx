@@ -16,7 +16,7 @@ import {
 } from '@gluestack-ui/themed';
 import { Image as ExpoImage } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 export default function Login() {
   const [mode, setMode] = useState<'email' | 'phone'>('email');
@@ -25,31 +25,15 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [step, setStep] = useState<'login' | 'verify'>('login');
-  const [verificationToken, setVerificationToken] = useState('');
-  const [maskedEmail, setMaskedEmail] = useState('');
 
   const toast = useToast();
   const router = useRouter();
-  const { login, networkStatus } = useAuth();
+  const { login } = useAuth();
 
-  useEffect(() => {
-    if (step === 'verify') {
-      // Redirige vers l'écran OTP dédié avec les infos nécessaires
-      router.replace({
-        pathname: '/auth/otp',
-        params: {
-          token: verificationToken,
-          email: maskedEmail,
-        },
-      });
-    }
-  }, [step, router, verificationToken, maskedEmail]);
+  // Redirection gérée directement dans handleLogin
 
   const handleLogin = async () => {
-   
     const identifier = mode === 'email' ? email.trim() : phone.trim();
-
     if (!identifier) {
       toast.show({
         title: 'Champ requis',
@@ -61,7 +45,6 @@ export default function Login() {
       });
       return;
     }
-
     if (mode === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
       toast.show({
         title: 'Email invalide',
@@ -92,26 +75,25 @@ export default function Login() {
       return;
     }
 
-    if (networkStatus === 'offline') {
-      toast.show({
-        title: 'Hors ligne',
-        description: 'Pas de connexion internet. Veuillez vous connecter pour vous authentifier.',
-        status: 'warning',
-      });
-      return;
-    }
     try {
       setIsLoading(true);
+   
       const result = await login({ identifier, password, login_type: mode });
+      
       if (result.requires_verification) {
-        setVerificationToken(result.verification_token ?? '');
-        setMaskedEmail(result.email ?? '');
-        setStep('verify');
         toast.show({
           title: 'Code envoyé',
           description: result.message || 'Un code a été envoyé par email',
           status: 'info',
           duration: 5000,
+        });
+       
+        router.replace({
+          pathname: '/(auth)/otp',
+          params: {
+            token: result.verification_token ?? '',
+            email: result.email ?? '',
+          },
         });
         return;
       }
@@ -121,7 +103,7 @@ export default function Login() {
           description: 'Bienvenue !',
           status: 'success',
         });
-        router.replace('/accueil/Accueil');
+        router.replace('/(tabs)');
       }
     } catch (error: any) {
       console.log(error);
@@ -136,16 +118,6 @@ export default function Login() {
     }
   };
 
-  if (step === 'verify') {
-    return (
-      <Box flex={1} bg="$background0" alignItems="center" justifyContent="center">
-        <VStack space="sm" alignItems="center">
-          <Spinner size="large" color="$primary600" />
-          <Text color="$text700">Redirection vers la vérification OTP...</Text>
-        </VStack>
-      </Box>
-    );
-  }
 
   return (
     <Box flex={1} bg="$background0" px="$6" alignItems="center" justifyContent="center">
@@ -310,31 +282,13 @@ export default function Login() {
               </Box>
             </VStack>
 
-            {/* Network Status */}
-            {networkStatus === 'offline' && (
-              <Box
-                bg="$warning100"
-                borderRadius="$md"
-                p="$3"
-                borderWidth={1}
-                borderColor="$warning300"
-              >
-                <HStack space="sm" alignItems="center">
-                  <MaterialIcons name="wifi-off" size={20} color="#f59e0b" />
-                  <Text size="sm" color="$warning700">
-                    Mode hors ligne - Connexion limitée
-                  </Text>
-                </HStack>
-              </Box>
-            )}
-
             {/* Login Button */}
             <Button
               size="lg"
               action="primary"
               borderRadius="$lg"
               onPress={handleLogin}
-              isDisabled={isLoading || networkStatus === 'offline'}
+              isDisabled={isLoading}
               $disabled-opacity="$50"
             >
               {isLoading ? (

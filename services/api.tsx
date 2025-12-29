@@ -2,7 +2,6 @@ import { AuthLoginResult, AuthResponse, LoginCredentials } from '@/types';
 import axios, { AxiosError } from 'axios';
 import { storage } from './storage';
 
-// URL de base propre (retire les slashs finaux et un éventuel /auth)
 export const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'http://192.168.100.86:8000/api')
   .replace(/\/+$/, '')
   .replace(/\/auth$/, '');
@@ -26,37 +25,20 @@ export async function request<T>(
   } = {},
 ): Promise<T> {
   const { method = 'GET', body, token } = options;
-  
-  console.log('🔵 [api.request] Appel API');
-  console.log('🔵 [api.request] URL complète:', `${API_BASE_URL}/${path}`);
-  console.log('🔵 [api.request] Méthode:', method);
-  console.log('🔵 [api.request] Body:', body ? JSON.stringify(body, null, 2) : 'Aucun');
-  console.log('🔵 [api.request] Token:', token ? 'Présent' : 'Absent');
-  
   try {
-    console.log('🔵 [api.request] Envoi de la requête axios...');
     const response = await api.request<T>({
       url: path,
       method,
       data: body,
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
     });
-
-    console.log('🔵 [api.request] Réponse reçue, status:', response.status);
-    console.log('🔵 [api.request] Réponse data:', JSON.stringify(response.data, null, 2));
     
     return response.data;
   } catch (err) {
-    console.error('🔴 [api.request] Erreur axios capturée');
     const error = err as AxiosError<any>;
     const status = error.response?.status;
     const data = error.response?.data;
     const message = data?.message || data?.error || error.message || 'Erreur réseau';
-    
-    console.error('🔴 [api.request] Status:', status);
-    console.error('🔴 [api.request] Data:', JSON.stringify(data, null, 2));
-    console.error('🔴 [api.request] Message:', message);
-    console.error('🔴 [api.request] Error complète:', error);
     
     const wrapped: any = new Error(message);
     wrapped.status = status;
