@@ -224,7 +224,7 @@ export default function ModifierFerme({ ferme, onBack, onSuccess }: ModifierFerm
   return (
     <Box flex={1} bg="$background0">
       {/* En-tête */}
-      <Box bg="$primary600" pt="$12" pb="$4" px="$4">
+      <Box bg="$primary600" pt="$6" pb="$4" px="$4">
         <HStack alignItems="center" space="md">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />

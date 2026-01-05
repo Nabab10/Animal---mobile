@@ -83,12 +83,16 @@ export default function Home({ onSelectFerme, onAddFerme, onModifyFerme }: HomeP
       {/* Liste des fermes */}
       <ScrollView flex={1} px="$4" py="$4">
         <VStack space="sm">
-          {/* En-tête de section */}
-          <Box mb="$2">
-            <Text size="xl" fontWeight="$bold" color="$text900" mb="$1">
-              Fermes disponibles
-            </Text>
-            <Text size="sm" color="$text600">
+          <Box mb="$4">
+            <HStack space="sm" alignItems="center" mb="$2">
+              <Box bg="#3b82f620" borderRadius="$md" p="$2">
+                <MaterialIcons name="home" size={22} color="#3b82f6" />
+              </Box>
+              <Text size="xl" fontWeight="$bold" color="$text900">
+                Fermes disponibles
+              </Text>
+            </HStack>
+            <Text size="sm" color="$text600" ml="$10">
               Sélectionnez une ferme pour voir les détails des bovins
             </Text>
           </Box>
@@ -123,13 +127,18 @@ export default function Home({ onSelectFerme, onAddFerme, onModifyFerme }: HomeP
 
               {fermes.length === 0 ? (
                 <Box
+                  bg="$white"
                   p="$8"
                   alignItems="center"
                   borderWidth={1}
                   borderColor="$coolGray200"
+                  borderRadius="$lg"
                   mt="$4"
                 >
-                  <Text mt="$4" size="md" color="$text600" textAlign="center">
+                  <Box bg="#3b82f620" borderRadius="$full" p="$4" mb="$4">
+                    <MaterialIcons name="home" size={48} color="#3b82f6" />
+                  </Box>
+                  <Text size="md" color="$text600" textAlign="center">
                     Aucune ferme disponible
                   </Text>
                 </Box>
@@ -146,9 +155,17 @@ export default function Home({ onSelectFerme, onAddFerme, onModifyFerme }: HomeP
 
               {onAddFerme && (
                 <Box mt="$4" mb="$4">
-                  <Button size="md" bg="$primary600" onPress={onAddFerme} w="100%">
-                    <MaterialIcons name="add" size={20} color="#fff" />
-                    <ButtonText ml="$2">Ajouter une ferme</ButtonText>
+                  <Button 
+                    size="md" 
+                    bg="$primary600" 
+                    onPress={onAddFerme} 
+                    w="100%"
+                    borderRadius="$lg"
+                  >
+                    <Box bg="rgba(255,255,255,0.2)" borderRadius="$full" p="$1">
+                      <MaterialIcons name="add" size={20} color="#fff" />
+                    </Box>
+                    <ButtonText ml="$2" fontWeight="$semibold">Ajouter une ferme</ButtonText>
                   </Button>
                 </Box>
               )}

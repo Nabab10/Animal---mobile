@@ -23,12 +23,20 @@ import {
   Text,
   VStack,
 } from '@gluestack-ui/themed';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { useToast } from '@/hooks/useToast';
 import { bovinService } from '@/services/bovinService';
 import { Ferme } from '@/types';
 import QRCodeScanner from './components/QRCodeScanner';
+
+const styles = StyleSheet.create({
+  gradientHeader: {
+    width: '100%',
+  },
+});
 
 interface AjoutBovinProps {
   ferme: Ferme;
@@ -63,8 +71,10 @@ export default function AjoutBovin({
     const loadBovins = async () => {
       try {
         setLoadingBovins(true);
-        const data = await bovinService.listByFerme(ferme.id);
-        setBovins(data.map(bovin => ({
+        // Charger tous les bovins pour le select (1000 devrait suffire)
+        const response = await bovinService.listByFerme(ferme.id, 1, 1000);
+        const bovinsData = response.data || [];
+        setBovins(bovinsData.map((bovin: any) => ({
           id: bovin.id,
           nom: bovin.nom || bovin.numero_identification,
           numero_identification: bovin.numero_identification,
@@ -189,10 +199,19 @@ export default function AjoutBovin({
         ferme_id: ferme.id,
       };
 
-      // Ajouter parent_id seulement si un parent est sélectionné
-      if (formData.parentId && typeof formData.parentId === 'string' && formData.parentId.trim()) {
-        dataToSend.parent_id = formData.parentId;
+     
+      if (formData.parentId && formData.parentId !== '') {
+        const parentId = typeof formData.parentId === 'string' 
+          ? formData.parentId.trim() 
+          : String(formData.parentId).trim();
+        
+        if (parentId !== '') {
+          dataToSend.parent_id = parentId;
+        }
       }
+      
+      console.log('parentId sélectionné:', formData.parentId);
+      console.log('Données envoyées:', dataToSend);
       await bovinService.create(dataToSend);
       toast.show({
         title: 'Succès',
@@ -294,21 +313,28 @@ export default function AjoutBovin({
   return (
     <Box flex={1} bg="$background0">
       {/* En-tête */}
-      <Box bg="$primary600" pt="$6" pb="$4" px="$4">
-        <HStack alignItems="center" space="md">
-          <Pressable onPress={onBack}>
-            <MaterialIcons name="arrow-back" size={24} color="#fff" />
-          </Pressable>
-          <VStack flex={1}>
-            <Text size="xl" fontWeight="$bold" color="$white">
-              Ajouter un bovin
-            </Text>
-            <Text size="sm" color="$white" opacity={0.9} mt="$1">
-              {ferme.nom}
-            </Text>
-          </VStack>
-        </HStack>
-      </Box>
+      <LinearGradient
+        colors={['#3b82f6', '#2563eb', '#1d4ed8']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0, y: 1 }}
+        style={styles.gradientHeader}
+      >
+        <Box pt="$6" pb="$4" px="$4">
+          <HStack alignItems="center" space="md">
+            <Pressable onPress={onBack}>
+              <MaterialIcons name="arrow-back" size={24} color="#fff" />
+            </Pressable>
+            <VStack flex={1}>
+              <Text size="xl" fontWeight="$bold" color="$white">
+                Ajouter un bovin
+              </Text>
+              <Text size="sm" color="$white" opacity={0.9} mt="$1">
+                {ferme.nom}
+              </Text>
+            </VStack>
+          </HStack>
+        </Box>
+      </LinearGradient>
 
       {/* Formulaire */}
       <ScrollView flex={1} px="$2">

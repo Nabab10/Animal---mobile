@@ -285,7 +285,7 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
   return (
     <Box flex={1} bg="$background0">
       {/* En-tête */}
-      <Box bg="$primary600" pt="$12" pb="$4" px="$4">
+      <Box bg="$primary600" pt="$4" pb="$4" px="$4">
         <HStack alignItems="center" space="md">
           <Pressable onPress={onBack}>
             <MaterialIcons name="arrow-back" size={24} color="#fff" />
@@ -310,13 +310,20 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
             p="$4"
             borderWidth={1}
             borderColor="$coolGray200"
+            borderLeftWidth={4}
+            borderLeftColor="#06b6d4"
           >
             <HStack justifyContent="space-between" alignItems="center">
               <VStack flex={1}>
-                <Text size="md" fontWeight="$bold" color="$text900" mb="$1">
-                  Localisation GPS
-                </Text>
-                <Text size="sm" color="$text600">
+                <HStack space="sm" alignItems="center" mb="$2">
+                  <Box bg="#06b6d420" borderRadius="$md" p="$1.5">
+                    <MaterialIcons name="my-location" size={18} color="#06b6d4" />
+                  </Box>
+                  <Text size="md" fontWeight="$bold" color="$text900">
+                    Localisation GPS
+                  </Text>
+                </HStack>
+                <Text size="sm" color="$text600" ml="$8">
                   {loadingLocation
                     ? 'Récupération de votre position...'
                     : formData.latitude && formData.longitude
@@ -326,9 +333,10 @@ export default function AjoutFerme({ onBack, onSuccess }: AjoutFermeProps) {
               </VStack>
               <Button
                 size="sm"
-                bg="$primary600"
+                bg="#06b6d4"
                 onPress={getCurrentLocation}
                 isDisabled={loadingLocation}
+                ml="$2"
               >
                 <MaterialIcons
                   name={loadingLocation ? 'hourglass-empty' : 'my-location'}

@@ -30,7 +30,12 @@ export interface Bovin {
 type BovinApiResponse = {
   success: boolean;
   data: Bovin[];
-  count?: number;
+  current_page?: number;
+  last_page?: number;
+  per_page?: number;
+  total?: number;
+  from?: number;
+  to?: number;
 };
 
 
@@ -53,14 +58,14 @@ type CreateBovinResponse = {
 };
 
 export const bovinService = {
-  async listByFerme(fermeId: string): Promise<Bovin[]> {
+  async listByFerme(fermeId: string, page: number = 1, perPage: number = 10): Promise<BovinApiResponse> {
     const token = await storage.getAuthToken();
-    const response = await request<BovinApiResponse>(`fermes/${fermeId}/bovins`, {
+    const response = await request<BovinApiResponse>(`fermes/${fermeId}/bovins?page=${page}&per_page=${perPage}`, {
       method: 'GET',
       token: token ?? undefined,
     });
 
-    return (response.data || []);
+    return response;
   },
 
   async create(data: CreateBovinData): Promise<Bovin> {
