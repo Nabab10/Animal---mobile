@@ -10,22 +10,13 @@ import {
   InputField,
   Pressable,
   ScrollView,
-  Select,
-  SelectBackdrop,
-  SelectContent,
-  SelectDragIndicator,
-  SelectDragIndicatorWrapper,
-  SelectIcon,
-  SelectInput,
-  SelectItem,
-  SelectPortal,
-  SelectTrigger,
   Text,
   Textarea,
   TextareaInput,
-  VStack,
+  VStack
 } from '@gluestack-ui/themed';
 import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Modal, StyleSheet, TouchableOpacity } from 'react-native';
 import { Bovin } from './FermeDetail';
@@ -58,13 +49,93 @@ const MALADIES_ICAR = [
   'Déplacement de caillette',
   'Péritonite',
   'Pneumonie',
+];
+
+export const TYPES_MOUVEMENT = [
+  'Vente',
+  'Achat',
+  'Décès',
+  'Abattage',
+  'Transfert',
+  'Stock',
   'Autre',
 ];
+
+const TYPES_REPRODUCTION = [
+  'Gestation',
+  'Vêlage',
+];
+
 
 export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
   const [showMaladieModal, setShowMaladieModal] = useState(false);
   const [showInterventionModal, setShowInterventionModal] = useState(false);
   const [showHistoriqueModal, setShowHistoriqueModal] = useState(false);
+  const [showMaladieSelectModal, setShowMaladieSelectModal] = useState(false);
+  const [showInterventionTypeSelectModal, setShowInterventionTypeSelectModal] = useState(false);
+  const [showMouvementModal, setShowMouvementModal] = useState(false);
+const [showMouvementTypeSelectModal, setShowMouvementTypeSelectModal] = useState(false);
+const [showReproductionTypeSelectModal, setShowReproductionTypeSelectModal] = useState(false);
+const [showTypePoidsSelectModal, setShowTypePoidsSelectModal] = useState(false);
+const [showNoteNecSelectModal, setShowNoteNecSelectModal] = useState(false);
+
+const [showPoidsModal, setShowPoidsModal] = useState(false);
+const [showProductionModal, setShowProductionModal] = useState(false);
+const [showReproductionModal, setShowReproductionModal] = useState(false);
+const [showNecModal, setShowNecModal] = useState(false);
+const [showTypeVelageSelectModal, setShowTypeVelageSelectModal] = useState(false);
+
+const TYPES_VELAGE = [
+  'Simple (1 petit)',
+  'Gémellaire (2 petits)',
+  '+ de 2 petits',
+];
+const NOTES_NEC = [
+  '1',
+  '2',
+  '3',
+  '4',
+  '5',
+];
+
+
+const [poidsFormData, setPoidsFormData] = useState({
+  typePoids: '',
+  poids: '',
+});
+
+const TYPES_POIDS = [
+  'Poids de naissance',
+  'Poids au sevrage',
+];
+
+
+
+const [productionFormData, setProductionFormData] = useState({
+  quantiteLait: '',
+  qualiteLait: '',
+});
+
+const [reproductionFormData, setReproductionFormData] = useState({
+  typeReproduction: '',
+  diagnosticGestation: '',
+  nombrePetits: '',
+  dateDernierVelage: '',
+  typeVelage: '',
+  ageVelage: '',
+});
+
+const [necFormData, setNecFormData] = useState({
+  note: '',
+});
+
+
+const [mouvementFormData, setMouvementFormData] = useState({
+  type: '',
+  typeAutre: '',
+  date: '',
+  details: '',
+});
   
   const [maladieFormData, setMaladieFormData] = useState({
     maladie: '',
@@ -209,6 +280,7 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 Informations générales
               </Text>
             </HStack>
+
             <Divider mb="$3" />
             <VStack space="sm">
               <InfoRow
@@ -256,11 +328,13 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 <Box bg="#ef444420" borderRadius="$md" p="$2">
                   <MaterialIcons name="health-and-safety" size={20} color="#ef4444" />
                 </Box>
-                <Text size="lg" fontWeight="$bold" color="$text900" flexShrink={1}>
+                <Text size="lg" fontWeight="$bold" color="$text900" >
                   Suivi sanitaire
                 </Text>
               </HStack>
-              <HStack space="xs" alignItems="flex-start" flexShrink={0}>
+              
+            </HStack>
+            <HStack space="xs" alignItems="flex-start" flexShrink={0} space="sm" alignItems="flex-start" justifyContent="space-between" mb="$2">
                 <Button
                   size="xs"
                   variant="outline"
@@ -289,13 +363,14 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                   borderColor="#10b981"
                   px="$2"
                   py="$1"
-                  onPress={() => setShowHistoriqueModal(true)}
+                  onPress={() => router.push('/(tabs)/Historique')}  // Assurez-vous que le chemin est correct
                 >
                   <MaterialIcons name="history" size={14} color="#10b981" />
                   <ButtonText ml="$0.5" color="#10b981" size="2xs">Historique</ButtonText>
                 </Button>
+
+
               </HStack>
-            </HStack>
             <Divider mb="$2" />
             <VStack space="sm">
               <InfoRow
@@ -363,6 +438,53 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 Performances zootechniques
               </Text>
             </HStack>
+             <HStack space="xs" alignItems="flex-start" flexShrink={0} space="sm" alignItems="flex-start" justifyContent="space-between" mb="$2">
+  <Button
+    size="xs"
+    variant="outline"
+    borderColor="#0ea5e9"
+    px="$2"
+    py="$1"
+    onPress={() => setShowPoidsModal(true)}
+  >
+    <MaterialIcons name="add" size={14} color="#0ea5e9" />
+    <ButtonText ml="$0.5" color="#0ea5e9" size="2xs">Poids</ButtonText>
+  </Button>
+  <Button
+    size="xs"
+    variant="outline"
+    borderColor="#06b6d4"
+    px="$2"
+    py="$1"
+    onPress={() => setShowProductionModal(true)}
+  >
+    <MaterialIcons name="add" size={14} color="#06b6d4" />
+    <ButtonText ml="$0.5" color="#06b6d4" size="2xs">Production</ButtonText>
+  </Button>
+  <Button
+    size="xs"
+    variant="outline"
+    borderColor="#ec4899"
+    px="$2"
+    py="$1"
+    onPress={() => setShowReproductionModal(true)}
+  >
+    <MaterialIcons name="add" size={14} color="#ec4899" />
+    <ButtonText ml="$0.5" color="#ec4899" size="2xs">Reproduction</ButtonText>
+  </Button>
+  <Button
+    size="xs"
+    variant="outline"
+    borderColor="#64748b"
+    px="$2"
+    py="$1"
+    onPress={() => setShowNecModal(true)}
+  >
+    <MaterialIcons name="add" size={14} color="#64748b" />
+    <ButtonText ml="$0.5" color="#64748b" size="2xs">NEC</ButtonText>
+  </Button>
+</HStack>
+
             <Divider mb="$3" />
 
             {/* Poids */}
@@ -535,6 +657,17 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
                 Mouvements
               </Text>
             </HStack>
+            <Button
+  size="xs"
+  variant="outline"
+  borderColor="#8b5cf6"
+  px="$2"
+  py="$1"
+  onPress={() => setShowMouvementModal(true)}
+>
+  <MaterialIcons name="add" size={14} color="#8b5cf6" />
+  <ButtonText ml="$0.5" color="#8b5cf6" size="2xs">Mouvement</ButtonText>
+</Button>
             <Divider mb="$3" />
             <VStack space="sm">
               <InfoRow
@@ -721,314 +854,1156 @@ export default function BovinDetail({ bovin, onBack }: BovinDetailProps) {
 
       {/* Modal Ajouter Maladie */}
       <Modal
-        visible={showMaladieModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowMaladieModal(false)}
-      >
-        <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
-          <TouchableOpacity
-            style={{ flex: 1 }}
-            activeOpacity={1}
-            onPress={() => setShowMaladieModal(false)}
-          />
-          <Box
-            bg="$white"
-            borderTopLeftRadius="$2xl"
-            borderTopRightRadius="$2xl"
-            maxHeight="90%"
-          >
-            <ScrollView>
-              <Box p="$5">
-                <HStack justifyContent="space-between" alignItems="center" mb="$4">
-                  <Text size="xl" fontWeight="$bold" color="$text900">
-                    Ajouter une maladie
+  visible={showMaladieModal}
+  animationType="slide"
+  presentationStyle="overFullScreen"
+  transparent={true}
+  onRequestClose={() => setShowMaladieModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setShowMaladieModal(false)}
+    />
+    <Box
+      bg="$white"
+      borderTopLeftRadius="$2xl"
+      borderTopRightRadius="$2xl"
+      maxHeight="90%"
+    >
+      <ScrollView>
+        <Box p="$5">
+          <HStack justifyContent="space-between" alignItems="center" mb="$4">
+            <Text size="xl" fontWeight="$bold" color="$text900">
+              Ajouter une maladie
+            </Text>
+            <Pressable onPress={() => setShowMaladieModal(false)}>
+              <MaterialIcons name="close" size={24} color="#666" />
+            </Pressable>
+          </HStack>
+
+          <VStack space="lg">
+            <Box
+              bg="$coolGray50"
+              borderRadius="$lg"
+              p="$4"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <HStack space="sm" alignItems="center" mb="$3">
+                <Box bg="#ef444420" borderRadius="$md" p="$2">
+                  <MaterialIcons name="local-hospital" size={20} color="#ef4444" />
+                </Box>
+                <Text size="md" fontWeight="$bold" color="$text900">
+                  Déclaration de maladie
+                </Text>
+              </HStack>
+
+              <VStack space="md">
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Maladie
                   </Text>
-                  <Pressable onPress={() => setShowMaladieModal(false)}>
-                    <MaterialIcons name="close" size={24} color="#666" />
-                  </Pressable>
-                </HStack>
-
-                <VStack space="lg">
-                  <Box
-                    bg="$coolGray50"
-                    borderRadius="$lg"
-                    p="$4"
+                  <Pressable
+                    onPress={() => setShowMaladieSelectModal(true)}
+                    bg="$coolGray100"
+                    borderRadius="$md"
+                    p="$3"
                     borderWidth={1}
-                    borderColor="$coolGray200"
+                    borderColor="$coolGray300"
                   >
-                    <HStack space="sm" alignItems="center" mb="$3">
-                      <Box bg="#ef444420" borderRadius="$md" p="$2">
-                        <MaterialIcons name="local-hospital" size={20} color="#ef4444" />
-                      </Box>
-                      <Text size="md" fontWeight="$bold" color="$text900">
-                        Déclaration de maladie
+                    <HStack justifyContent="space-between" alignItems="center">
+                      <Text color={maladieFormData.maladie ? "$text900" : "$text400"}>
+                        {maladieFormData.maladie === 'Autre' ? maladieFormData.maladieAutre || "Autre" : maladieFormData.maladie || "Sélectionner une maladie"}
                       </Text>
+                      <ChevronDownIcon color="$text500" />
                     </HStack>
-                    
-                    <VStack space="md">
-                      <VStack space="xs">
-                        <Text size="sm" color="$text700" fontWeight="$medium">
-                          Maladie
-                        </Text>
-                        <Select
-                          selectedValue={maladieFormData.maladie}
-                          onValueChange={(value) => setMaladieFormData({ ...maladieFormData, maladie: value })}
-                        >
-                          <SelectTrigger variant="outline" size="md">
-                            <SelectInput placeholder="Sélectionner une maladie" />
-                            <SelectIcon mr="$3" as={ChevronDownIcon} />
-                          </SelectTrigger>
-                          <SelectPortal>
-                            <SelectBackdrop />
-                            <SelectContent>
-                              <SelectDragIndicatorWrapper>
-                                <SelectDragIndicator />
-                              </SelectDragIndicatorWrapper>
-                              {MALADIES_ICAR.map((maladie) => (
-                                <SelectItem
-                                  key={maladie}
-                                  label={maladie}
-                                  value={maladie}
-                                />
-                              ))}
-                            </SelectContent>
-                          </SelectPortal>
-                        </Select>
-                      </VStack>
-
-                      {maladieFormData.maladie === 'Autre' && (
-                        <VStack space="xs">
-                          <Text size="sm" color="$text700" fontWeight="$medium">
-                            Nom de la maladie
-                          </Text>
-                          <Input variant="outline" size="md">
-                            <InputField
-                              placeholder="Entrer le nom de la maladie"
-                              value={maladieFormData.maladieAutre}
-                              onChangeText={(value) => setMaladieFormData({ ...maladieFormData, maladieAutre: value })}
-                            />
-                          </Input>
-                        </VStack>
-                      )}
-
-                      <VStack space="xs">
-                        <Text size="sm" color="$text700" fontWeight="$medium">
-                          Symptômes
-                        </Text>
-                        <Textarea size="md">
-                          <TextareaInput
-                            placeholder="Décrire les symptômes observés..."
-                            value={maladieFormData.symptomes}
-                            onChangeText={(value) => setMaladieFormData({ ...maladieFormData, symptomes: value })}
-                            multiline
-                            numberOfLines={4}
-                          />
-                        </Textarea>
-                      </VStack>
-                    </VStack>
-                  </Box>
-
-                  <HStack space="md" mt="$2">
-                    <Button
-                      variant="outline"
-                      flex={1}
-                      borderColor="$coolGray300"
-                      onPress={() => setShowMaladieModal(false)}
-                    >
-                      <ButtonText color="$text700">Annuler</ButtonText>
-                    </Button>
-                    <Button
-                      bg="#ef4444"
-                      flex={1}
-                      onPress={() => {
-                        console.log('Maladie form data:', maladieFormData);
-                        setShowMaladieModal(false);
-                      }}
-                    >
-                      <ButtonText>Enregistrer</ButtonText>
-                    </Button>
-                  </HStack>
+                  </Pressable>
                 </VStack>
-              </Box>
-            </ScrollView>
-          </Box>
+
+                {maladieFormData.maladie === 'Autre' && (
+                  <VStack space="xs">
+                    <Text size="sm" color="$text700" fontWeight="$medium">
+                      Nom de la maladie
+                    </Text>
+                    <Input variant="outline" size="md">
+                      <InputField
+                        placeholder="Entrer le nom de la maladie"
+                        value={maladieFormData.maladieAutre}
+                        onChangeText={(value) => setMaladieFormData({ ...maladieFormData, maladieAutre: value })}
+                      />
+                    </Input>
+                  </VStack>
+                )}
+
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Symptômes
+                  </Text>
+                  <Textarea size="md">
+                    <TextareaInput
+                      placeholder="Décrire les symptômes observés..."
+                      value={maladieFormData.symptomes}
+                      onChangeText={(value) => setMaladieFormData({ ...maladieFormData, symptomes: value })}
+                      multiline
+                      numberOfLines={4}
+                    />
+                  </Textarea>
+                </VStack>
+              </VStack>
+            </Box>
+
+            <HStack space="md" mt="$2">
+              <Button
+                variant="outline"
+                flex={1}
+                borderColor="$coolGray300"
+                onPress={() => setShowMaladieModal(false)}
+              >
+                <ButtonText color="$text700">Annuler</ButtonText>
+              </Button>
+              <Button
+                bg="#ef4444"
+                flex={1}
+                onPress={() => {
+                  const maladie = maladieFormData.maladie === 'Autre' ? maladieFormData.maladieAutre : maladieFormData.maladie;
+                  console.log('Maladie:', maladie, 'Symptômes:', maladieFormData.symptomes);
+                  setShowMaladieModal(false);
+                }}
+              >
+                <ButtonText>Enregistrer</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
         </Box>
-      </Modal>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
+<Modal
+  visible={showMaladieSelectModal}
+  animationType="fade"
+  transparent={true}
+  onRequestClose={() => setShowMaladieSelectModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="center" alignItems="center">
+    <Box
+      bg="$white"
+      borderRadius="$lg"
+      p="$2"
+      width="80%"
+      maxHeight="60%"
+    >
+      <ScrollView>
+        {MALADIES_ICAR.map((maladie) => (
+          <Pressable
+            key={maladie}
+            onPress={() => {
+              setMaladieFormData({ ...maladieFormData, maladie });
+              setShowMaladieSelectModal(false);
+            }}
+            p="$3"
+            borderBottomWidth={1}
+            borderBottomColor="$coolGray200"
+          >
+            <Text>{maladie}</Text>
+          </Pressable>
+        ))}
+        <Pressable
+          onPress={() => {
+            setMaladieFormData({ ...maladieFormData, maladie: "Autre" });
+            setShowMaladieSelectModal(false);
+          }}
+          p="$3"
+        >
+          <Text>Autre</Text>
+        </Pressable>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
 
       {/* Modal Ajouter Intervention */}
-      <Modal
-        visible={showInterventionModal}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setShowInterventionModal(false)}
-      >
-        <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
-          <TouchableOpacity
-            style={{ flex: 1 }}
-            activeOpacity={1}
-            onPress={() => setShowInterventionModal(false)}
-          />
-          <Box
-            bg="$white"
-            borderTopLeftRadius="$2xl"
-            borderTopRightRadius="$2xl"
-            maxHeight="90%"
-          >
-            <ScrollView>
-              <Box p="$5">
-                <HStack justifyContent="space-between" alignItems="center" mb="$4">
-                  <Text size="xl" fontWeight="$bold" color="$text900">
-                    Ajouter une intervention
+      {/* Modal Ajouter Intervention */}
+<Modal
+  visible={showInterventionModal}
+  animationType="slide"
+  transparent={true}
+  onRequestClose={() => setShowInterventionModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setShowInterventionModal(false)}
+    />
+    <Box
+      bg="$white"
+      borderTopLeftRadius="$2xl"
+      borderTopRightRadius="$2xl"
+      maxHeight="90%"
+    >
+      <ScrollView>
+        <Box p="$5">
+          <HStack justifyContent="space-between" alignItems="center" mb="$4">
+            <Text size="xl" fontWeight="$bold" color="$text900">
+              Ajouter une intervention
+            </Text>
+            <Pressable onPress={() => setShowInterventionModal(false)}>
+              <MaterialIcons name="close" size={24} color="#666" />
+            </Pressable>
+          </HStack>
+
+          <VStack space="lg">
+            <Box
+              bg="$coolGray50"
+              borderRadius="$lg"
+              p="$4"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <HStack space="sm" alignItems="center" mb="$3">
+                <Box bg="#3b82f620" borderRadius="$md" p="$2">
+                  <MaterialIcons name="medical-services" size={20} color="#3b82f6" />
+                </Box>
+                <Text size="md" fontWeight="$bold" color="$text900">
+                  Type d&apos;intervention
+                </Text>
+              </HStack>
+
+              <VStack space="md">
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Sélectionner le type
                   </Text>
-                  <Pressable onPress={() => setShowInterventionModal(false)}>
-                    <MaterialIcons name="close" size={24} color="#666" />
-                  </Pressable>
-                </HStack>
-
-                <VStack space="lg">
-                  <Box
-                    bg="$coolGray50"
-                    borderRadius="$lg"
-                    p="$4"
+                  <Pressable
+                    onPress={() => setShowInterventionTypeSelectModal(true)}
+                    bg="$coolGray100"
+                    borderRadius="$md"
+                    p="$3"
                     borderWidth={1}
-                    borderColor="$coolGray200"
+                    borderColor="$coolGray300"
                   >
-                    <HStack space="sm" alignItems="center" mb="$3">
-                      <Box bg="#3b82f620" borderRadius="$md" p="$2">
-                        <MaterialIcons name="medical-services" size={20} color="#3b82f6" />
-                      </Box>
-                      <Text size="md" fontWeight="$bold" color="$text900">
-                        Type d&apos;intervention
+                    <HStack justifyContent="space-between" alignItems="center">
+                      <Text color={interventionFormData.type ? "$text900" : "$text400"}>
+                        {interventionFormData.type === "vaccination" ? "Vaccination" : interventionFormData.type === "traitement" ? "Traitement" : "Sélectionner un type"}
                       </Text>
+                      <ChevronDownIcon color="$text500" />
                     </HStack>
-
-                    <VStack space="md">
-                      <VStack space="xs">
-                        <Text size="sm" color="$text700" fontWeight="$medium">
-                          Sélectionner le type
-                        </Text>
-                        <Select
-                          selectedValue={interventionFormData.type}
-                          onValueChange={(value) => setInterventionFormData({ ...interventionFormData, type: value })}
-                        >
-                          <SelectTrigger variant="outline" size="md">
-                            <SelectInput placeholder="Type d'intervention" />
-                            <SelectIcon mr="$3" as={ChevronDownIcon} />
-                          </SelectTrigger>
-                          <SelectPortal>
-                            <SelectBackdrop />
-                            <SelectContent>
-                              <SelectDragIndicatorWrapper>
-                                <SelectDragIndicator />
-                              </SelectDragIndicatorWrapper>
-                              <SelectItem label="Vaccination" value="vaccination" />
-                              <SelectItem label="Traitement" value="traitement" />
-                            </SelectContent>
-                          </SelectPortal>
-                        </Select>
-                      </VStack>
-
-                      {interventionFormData.type === 'vaccination' && (
-                        <VStack space="sm">
-                          <VStack space="xs">
-                            <Text size="sm" color="$text700" fontWeight="$medium">
-                              Type de vaccination
-                            </Text>
-                            <Input variant="outline" size="md">
-                              <InputField
-                                placeholder="Ex: FCO, Brucellose, etc."
-                                value={interventionFormData.typeVaccination}
-                                onChangeText={(value) => setInterventionFormData({ ...interventionFormData, typeVaccination: value })}
-                              />
-                            </Input>
-                          </VStack>
-                          <VStack space="xs">
-                            <Text size="sm" color="$text700" fontWeight="$medium">
-                              Date de vaccination (JJ/MM/AAAA)
-                            </Text>
-                            <Input variant="outline" size="md">
-                              <InputField
-                                placeholder="JJ/MM/AAAA"
-                                value={interventionFormData.dateVaccination}
-                                onChangeText={(value) => setInterventionFormData({ ...interventionFormData, dateVaccination: value })}
-                              />
-                            </Input>
-                          </VStack>
-                        </VStack>
-                      )}
-
-                      {interventionFormData.type === 'traitement' && (
-                        <VStack space="sm">
-                          <VStack space="xs">
-                            <Text size="sm" color="$text700" fontWeight="$medium">
-                              Médicament
-                            </Text>
-                            <Input variant="outline" size="md">
-                              <InputField
-                                placeholder="Nom du médicament"
-                                value={interventionFormData.medicament}
-                                onChangeText={(value) => setInterventionFormData({ ...interventionFormData, medicament: value })}
-                              />
-                            </Input>
-                          </VStack>
-                          <VStack space="xs">
-                            <Text size="sm" color="$text700" fontWeight="$medium">
-                              Détails du traitement
-                            </Text>
-                            <Textarea size="md">
-                              <TextareaInput
-                                placeholder="Décrire le traitement..."
-                                value={interventionFormData.traitement}
-                                onChangeText={(value) => setInterventionFormData({ ...interventionFormData, traitement: value })}
-                                multiline
-                                numberOfLines={3}
-                              />
-                            </Textarea>
-                          </VStack>
-                          <VStack space="xs">
-                            <Text size="sm" color="$text700" fontWeight="$medium">
-                              Date de traitement (JJ/MM/AAAA)
-                            </Text>
-                            <Input variant="outline" size="md">
-                              <InputField
-                                placeholder="JJ/MM/AAAA"
-                                value={interventionFormData.dateTraitement}
-                                onChangeText={(value) => setInterventionFormData({ ...interventionFormData, dateTraitement: value })}
-                              />
-                            </Input>
-                          </VStack>
-                        </VStack>
-                      )}
-                    </VStack>
-                  </Box>
-
-                  <HStack space="md" mt="$2">
-                    <Button
-                      variant="outline"
-                      flex={1}
-                      borderColor="$coolGray300"
-                      onPress={() => setShowInterventionModal(false)}
-                    >
-                      <ButtonText color="$text700">Annuler</ButtonText>
-                    </Button>
-                    <Button
-                      bg="#3b82f6"
-                      flex={1}
-                      onPress={() => {
-                        console.log('Intervention form data:', interventionFormData);
-                        setShowInterventionModal(false);
-                      }}
-                    >
-                      <ButtonText>Enregistrer</ButtonText>
-                    </Button>
-                  </HStack>
+                  </Pressable>
                 </VStack>
-              </Box>
-            </ScrollView>
-          </Box>
+
+                {interventionFormData.type === 'vaccination' && (
+                  <VStack space="sm">
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Type de vaccination
+                      </Text>
+                      <Input variant="outline" size="md">
+                        <InputField
+                          placeholder="Ex: FCO, Brucellose, etc."
+                          value={interventionFormData.typeVaccination}
+                          onChangeText={(value) => setInterventionFormData({ ...interventionFormData, typeVaccination: value })}
+                        />
+                      </Input>
+                    </VStack>
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Date de vaccination (JJ/MM/AAAA)
+                      </Text>
+                      <Input variant="outline" size="md">
+                        <InputField
+                          placeholder="JJ/MM/AAAA"
+                          value={interventionFormData.dateVaccination}
+                          onChangeText={(value) => setInterventionFormData({ ...interventionFormData, dateVaccination: value })}
+                        />
+                      </Input>
+                    </VStack>
+                  </VStack>
+                )}
+
+                {interventionFormData.type === 'traitement' && (
+                  <VStack space="sm">
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Médicament
+                      </Text>
+                      <Input variant="outline" size="md">
+                        <InputField
+                          placeholder="Nom du médicament"
+                          value={interventionFormData.medicament}
+                          onChangeText={(value) => setInterventionFormData({ ...interventionFormData, medicament: value })}
+                        />
+                      </Input>
+                    </VStack>
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Détails du traitement
+                      </Text>
+                      <Textarea size="md">
+                        <TextareaInput
+                          placeholder="Décrire le traitement..."
+                          value={interventionFormData.traitement}
+                          onChangeText={(value) => setInterventionFormData({ ...interventionFormData, traitement: value })}
+                          multiline
+                          numberOfLines={3}
+                        />
+                      </Textarea>
+                    </VStack>
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Date de traitement (JJ/MM/AAAA)
+                      </Text>
+                      <Input variant="outline" size="md">
+                        <InputField
+                          placeholder="JJ/MM/AAAA"
+                          value={interventionFormData.dateTraitement}
+                          onChangeText={(value) => setInterventionFormData({ ...interventionFormData, dateTraitement: value })}
+                        />
+                      </Input>
+                    </VStack>
+                  </VStack>
+                )}
+              </VStack>
+            </Box>
+
+            <HStack space="md" mt="$2">
+              <Button
+                variant="outline"
+                flex={1}
+                borderColor="$coolGray300"
+                onPress={() => setShowInterventionModal(false)}
+              >
+                <ButtonText color="$text700">Annuler</ButtonText>
+              </Button>
+              <Button
+                bg="#3b82f6"
+                flex={1}
+                onPress={() => {
+                  console.log('Intervention form data:', interventionFormData);
+                  setShowInterventionModal(false);
+                }}
+              >
+                <ButtonText>Enregistrer</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
         </Box>
-      </Modal>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
+{/* Modal Sélection Type d'Intervention */}
+<Modal
+  visible={showInterventionTypeSelectModal}
+  animationType="fade"
+  transparent={true}
+  onRequestClose={() => setShowInterventionTypeSelectModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="center" alignItems="center">
+    <Box
+      bg="$white"
+      borderRadius="$lg"
+      p="$2"
+      width="80%"
+      maxHeight="40%"
+    >
+      <ScrollView>
+        <Pressable
+          onPress={() => {
+            setInterventionFormData({ ...interventionFormData, type: "vaccination" });
+            setShowInterventionTypeSelectModal(false);
+          }}
+          p="$3"
+          borderBottomWidth={1}
+          borderBottomColor="$coolGray200"
+        >
+          <Text>Vaccination</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => {
+            setInterventionFormData({ ...interventionFormData, type: "traitement" });
+            setShowInterventionTypeSelectModal(false);
+          }}
+          p="$3"
+        >
+          <Text>Traitement</Text>
+        </Pressable>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
+{/* Modal Poids */}
+<Modal
+  visible={showPoidsModal}
+  animationType="slide"
+  transparent={true}
+  onRequestClose={() => setShowPoidsModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setShowPoidsModal(false)}
+    />
+    <Box
+      bg="$white"
+      borderTopLeftRadius="$2xl"
+      borderTopRightRadius="$2xl"
+      maxHeight="90%"
+    >
+      <ScrollView>
+        <Box p="$5">
+          <HStack justifyContent="space-between" alignItems="center" mb="$4">
+            <Text size="xl" fontWeight="$bold" color="$text900">
+              Ajouter un poids
+            </Text>
+            <Pressable onPress={() => setShowPoidsModal(false)}>
+              <MaterialIcons name="close" size={24} color="#666" />
+            </Pressable>
+          </HStack>
+
+          <VStack space="lg">
+            <Box
+              bg="$coolGray50"
+              borderRadius="$lg"
+              p="$4"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <VStack space="md">
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Type de poids
+                  </Text>
+                  <Pressable
+                    onPress={() => setShowTypePoidsSelectModal(true)}
+                    bg="$coolGray100"
+                    borderRadius="$md"
+                    p="$3"
+                    borderWidth={1}
+                    borderColor="$coolGray300"
+                  >
+                    <HStack justifyContent="space-between" alignItems="center">
+                      <Text color={poidsFormData.typePoids ? "$text900" : "$text400"}>
+                        {poidsFormData.typePoids || "Sélectionner un type de poids"}
+                      </Text>
+                      <ChevronDownIcon color="$text500" />
+                    </HStack>
+                  </Pressable>
+                </VStack>
+
+                {poidsFormData.typePoids && (
+                  <VStack space="xs">
+                    <Text size="sm" color="$text700" fontWeight="$medium">
+                      Poids (kg)
+                    </Text>
+                    <Input variant="outline" size="md">
+                      <InputField
+                        placeholder="Poids en kg"
+                        value={poidsFormData.poids}
+                        onChangeText={(value) => {
+                          // Accepter uniquement les chiffres
+                          if (/^\d*\.?\d*$/.test(value)) {
+                            setPoidsFormData({ ...poidsFormData, poids: value });
+                          }
+                        }}
+                        keyboardType="numeric"
+                      />
+                    </Input>
+                  </VStack>
+                )}
+              </VStack>
+            </Box>
+
+            <HStack space="md" mt="$2">
+              <Button
+                variant="outline"
+                flex={1}
+                borderColor="$coolGray300"
+                onPress={() => setShowPoidsModal(false)}
+              >
+                <ButtonText color="$text700">Annuler</ButtonText>
+              </Button>
+              <Button
+                bg="#0ea5e9"
+                flex={1}
+                onPress={() => {
+                  console.log('Poids form data:', poidsFormData);
+                  setShowPoidsModal(false);
+                }}
+              >
+                <ButtonText>Enregistrer</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
+        </Box>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+<Modal
+  visible={showTypePoidsSelectModal}
+  animationType="fade"
+  transparent={true}
+  onRequestClose={() => setShowTypePoidsSelectModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="center" alignItems="center">
+    <Box
+      bg="$white"
+      borderRadius="$lg"
+      p="$2"
+      width="80%"
+      maxHeight="60%"
+    >
+      <ScrollView>
+        {TYPES_POIDS.map((type) => (
+          <Pressable
+            key={type}
+            onPress={() => {
+              setPoidsFormData({ ...poidsFormData, typePoids: type });
+              setShowTypePoidsSelectModal(false);
+            }}
+            p="$3"
+            borderBottomWidth={1}
+            borderBottomColor="$coolGray200"
+          >
+            <Text>{type}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
+
+{/* Modal Production */}
+<Modal
+  visible={showProductionModal}
+  animationType="slide"
+  transparent={true}
+  onRequestClose={() => setShowProductionModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setShowProductionModal(false)}
+    />
+    <Box
+      bg="$white"
+      borderTopLeftRadius="$2xl"
+      borderTopRightRadius="$2xl"
+      maxHeight="90%"
+    >
+      <ScrollView>
+        <Box p="$5">
+          <HStack justifyContent="space-between" alignItems="center" mb="$4">
+            <Text size="xl" fontWeight="$bold" color="$text900">
+              Ajouter une production
+            </Text>
+            <Pressable onPress={() => setShowProductionModal(false)}>
+              <MaterialIcons name="close" size={24} color="#666" />
+            </Pressable>
+          </HStack>
+
+          <VStack space="lg">
+            <Box
+              bg="$coolGray50"
+              borderRadius="$lg"
+              p="$4"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <VStack space="md">
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Quantité de lait (L/jour)
+                  </Text>
+                  <Input variant="outline" size="md">
+                    <InputField
+                      placeholder="Quantité de lait"
+                      value={productionFormData.quantiteLait}
+                      onChangeText={(value) => setProductionFormData({ ...productionFormData, quantiteLait: value })}
+                    />
+                  </Input>
+                </VStack>
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Qualité du lait
+                  </Text>
+                  <Input variant="outline" size="md">
+                    <InputField
+                      placeholder="Qualité du lait"
+                      value={productionFormData.qualiteLait}
+                      onChangeText={(value) => setProductionFormData({ ...productionFormData, qualiteLait: value })}
+                    />
+                  </Input>
+                </VStack>
+              </VStack>
+            </Box>
+
+            <HStack space="md" mt="$2">
+              <Button
+                variant="outline"
+                flex={1}
+                borderColor="$coolGray300"
+                onPress={() => setShowProductionModal(false)}
+              >
+                <ButtonText color="$text700">Annuler</ButtonText>
+              </Button>
+              <Button
+                bg="#06b6d4"
+                flex={1}
+                onPress={() => {
+                  console.log('Production form data:', productionFormData);
+                  setShowProductionModal(false);
+                }}
+              >
+                <ButtonText>Enregistrer</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
+        </Box>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
+{/* Modal Reproduction */}
+<Modal
+  visible={showReproductionModal}
+  animationType="slide"
+  transparent={true}
+  onRequestClose={() => setShowReproductionModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setShowReproductionModal(false)}
+    />
+    <Box
+      bg="$white"
+      borderTopLeftRadius="$2xl"
+      borderTopRightRadius="$2xl"
+      maxHeight="90%"
+    >
+      <ScrollView>
+        <Box p="$5">
+          <HStack justifyContent="space-between" alignItems="center" mb="$4">
+            <Text size="xl" fontWeight="$bold" color="$text900">
+              Ajouter une reproduction
+            </Text>
+            <Pressable onPress={() => setShowReproductionModal(false)}>
+              <MaterialIcons name="close" size={24} color="#666" />
+            </Pressable>
+          </HStack>
+
+          <VStack space="lg">
+            <Box
+              bg="$coolGray50"
+              borderRadius="$lg"
+              p="$4"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <VStack space="md">
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Type de reproduction
+                  </Text>
+                  <Pressable
+                    onPress={() => setShowReproductionTypeSelectModal(true)}
+                    bg="$coolGray100"
+                    borderRadius="$md"
+                    p="$3"
+                    borderWidth={1}
+                    borderColor="$coolGray300"
+                  >
+                    <HStack justifyContent="space-between" alignItems="center">
+                      <Text color={reproductionFormData.typeReproduction ? "$text900" : "$text400"}>
+                        {reproductionFormData.typeReproduction || "Sélectionner un type"}
+                      </Text>
+                      <ChevronDownIcon color="$text500" />
+                    </HStack>
+                  </Pressable>
+                </VStack>
+
+                {reproductionFormData.typeReproduction === 'Gestation' && (
+                  <VStack space="xs">
+                    <Text size="sm" color="$text700" fontWeight="$medium">
+                      Diagnostic de gestation
+                    </Text>
+                    <Input variant="outline" size="md">
+                      <InputField
+                        placeholder="Nombre de mois ou semaines"
+                        value={reproductionFormData.diagnosticGestation}
+                        onChangeText={(value) => setReproductionFormData({ ...reproductionFormData, diagnosticGestation: value })}
+                      />
+                    </Input>
+                  </VStack>
+                )}
+
+                {reproductionFormData.typeReproduction === 'Vêlage' && (
+                  <>
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Date de vêlage
+                      </Text>
+                      <Input variant="outline" size="md">
+                        <InputField
+                          placeholder="Date de vêlage (JJ/MM/AAAA)"
+                          value={reproductionFormData.dateDernierVelage}
+                          onChangeText={(value) => setReproductionFormData({ ...reproductionFormData, dateDernierVelage: value })}
+                        />
+                      </Input>
+                    </VStack>
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Type de vêlage
+                      </Text>
+                      <Pressable
+                        onPress={() => setShowTypeVelageSelectModal(true)}
+                        bg="$coolGray100"
+                        borderRadius="$md"
+                        p="$3"
+                        borderWidth={1}
+                        borderColor="$coolGray300"
+                      >
+                        <HStack justifyContent="space-between" alignItems="center">
+                          <Text color={reproductionFormData.typeVelage ? "$text900" : "$text400"}>
+                            {reproductionFormData.typeVelage || "Sélectionner un type de vêlage"}
+                          </Text>
+                          <ChevronDownIcon color="$text500" />
+                        </HStack>
+                      </Pressable>
+                    </VStack>
+
+                    <VStack space="xs">
+                      <Text size="sm" color="$text700" fontWeight="$medium">
+                        Âge au vêlage
+                      </Text>
+                      <Input variant="outline" size="md">
+                        <InputField
+                          placeholder="Âge au vêlage (1er, 2e, etc.)"
+                          value={reproductionFormData.ageVelage}
+                          onChangeText={(value) => setReproductionFormData({ ...reproductionFormData, ageVelage: value })}
+                        />
+                      </Input>
+                    </VStack>
+                  </>
+                )}
+              </VStack>
+            </Box>
+
+            <HStack space="md" mt="$2">
+              <Button
+                variant="outline"
+                flex={1}
+                borderColor="$coolGray300"
+                onPress={() => setShowReproductionModal(false)}
+              >
+                <ButtonText color="$text700">Annuler</ButtonText>
+              </Button>
+              <Button
+                bg="#ec4899"
+                flex={1}
+                onPress={() => {
+                  console.log('Reproduction form data:', reproductionFormData);
+                  setShowReproductionModal(false);
+                }}
+              >
+                <ButtonText>Enregistrer</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
+        </Box>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+<Modal
+  visible={showReproductionTypeSelectModal}
+  animationType="fade"
+  transparent={true}
+  onRequestClose={() => setShowReproductionTypeSelectModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="center" alignItems="center">
+    <Box
+      bg="$white"
+      borderRadius="$lg"
+      p="$2"
+      width="80%"
+      maxHeight="40%"
+    >
+      <ScrollView>
+        {TYPES_REPRODUCTION.map((type) => (
+          <Pressable
+            key={type}
+            onPress={() => {
+              setReproductionFormData({ ...reproductionFormData, typeReproduction: type });
+              setShowReproductionTypeSelectModal(false);
+            }}
+            p="$3"
+            borderBottomWidth={1}
+            borderBottomColor="$coolGray200"
+          >
+            <Text>{type}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+<Modal
+  visible={showTypeVelageSelectModal}
+  animationType="fade"
+  transparent={true}
+  onRequestClose={() => setShowTypeVelageSelectModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="center" alignItems="center">
+    <Box
+      bg="$white"
+      borderRadius="$lg"
+      p="$2"
+      width="80%"
+      maxHeight="40%"
+    >
+      <ScrollView>
+        {TYPES_VELAGE.map((type) => (
+          <Pressable
+            key={type}
+            onPress={() => {
+              setReproductionFormData({ ...reproductionFormData, typeVelage: type });
+              setShowTypeVelageSelectModal(false);
+            }}
+            p="$3"
+            borderBottomWidth={1}
+            borderBottomColor="$coolGray200"
+          >
+            <Text>{type}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
+
+{/* Modal NEC */}
+<Modal
+  visible={showNecModal}
+  animationType="slide"
+  transparent={true}
+  onRequestClose={() => setShowNecModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setShowNecModal(false)}
+    />
+    <Box
+      bg="$white"
+      borderTopLeftRadius="$2xl"
+      borderTopRightRadius="$2xl"
+      maxHeight="90%"
+    >
+      <ScrollView>
+        <Box p="$5">
+          <HStack justifyContent="space-between" alignItems="center" mb="$4">
+            <Text size="xl" fontWeight="$bold" color="$text900">
+              Ajouter une note d'état corporel (NEC)
+            </Text>
+            <Pressable onPress={() => setShowNecModal(false)}>
+              <MaterialIcons name="close" size={24} color="#666" />
+            </Pressable>
+          </HStack>
+
+          <VStack space="lg">
+            <Box
+              bg="$coolGray50"
+              borderRadius="$lg"
+              p="$4"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <VStack space="md">
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Note d'état corporel
+                  </Text>
+                  <Pressable
+                    onPress={() => setShowNoteNecSelectModal(true)}
+                    bg="$coolGray100"
+                    borderRadius="$md"
+                    p="$3"
+                    borderWidth={1}
+                    borderColor="$coolGray300"
+                  >
+                    <HStack justifyContent="space-between" alignItems="center">
+                      <Text color={necFormData.note ? "$text900" : "$text400"}>
+                        {necFormData.note || "Sélectionner une note"}
+                      </Text>
+                      <ChevronDownIcon color="$text500" />
+                    </HStack>
+                  </Pressable>
+                </VStack>
+              </VStack>
+            </Box>
+
+            <HStack space="md" mt="$2">
+              <Button
+                variant="outline"
+                flex={1}
+                borderColor="$coolGray300"
+                onPress={() => setShowNecModal(false)}
+              >
+                <ButtonText color="$text700">Annuler</ButtonText>
+              </Button>
+              <Button
+                bg="#64748b"
+                flex={1}
+                onPress={() => {
+                  console.log('NEC form data:', necFormData);
+                  setShowNecModal(false);
+                }}
+              >
+                <ButtonText>Enregistrer</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
+        </Box>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+<Modal
+  visible={showNoteNecSelectModal}
+  animationType="fade"
+  transparent={true}
+  onRequestClose={() => setShowNoteNecSelectModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="center" alignItems="center">
+    <Box
+      bg="$white"
+      borderRadius="$lg"
+      p="$2"
+      width="80%"
+      maxHeight="60%"
+    >
+      <ScrollView>
+        {NOTES_NEC.map((note) => (
+          <Pressable
+            key={note}
+            onPress={() => {
+              setNecFormData({ ...necFormData, note: note });
+              setShowNoteNecSelectModal(false);
+            }}
+            p="$3"
+            borderBottomWidth={1}
+            borderBottomColor="$coolGray200"
+          >
+            <Text>{note}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
+
+
+{/* Modal Mouvements */}
+<Modal
+  visible={showMouvementModal}
+  animationType="slide"
+  transparent={true}
+  onRequestClose={() => setShowMouvementModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="flex-end">
+    <TouchableOpacity
+      style={{ flex: 1 }}
+      activeOpacity={1}
+      onPress={() => setShowMouvementModal(false)}
+    />
+    <Box
+      bg="$white"
+      borderTopLeftRadius="$2xl"
+      borderTopRightRadius="$2xl"
+      maxHeight="90%"
+    >
+      <ScrollView>
+        <Box p="$5">
+          <HStack justifyContent="space-between" alignItems="center" mb="$4">
+            <Text size="xl" fontWeight="$bold" color="$text900">
+              Ajouter un mouvement
+            </Text>
+            <Pressable onPress={() => setShowMouvementModal(false)}>
+              <MaterialIcons name="close" size={24} color="#666" />
+            </Pressable>
+          </HStack>
+
+          <VStack space="lg">
+            <Box
+              bg="$coolGray50"
+              borderRadius="$lg"
+              p="$4"
+              borderWidth={1}
+              borderColor="$coolGray200"
+            >
+              <HStack space="sm" alignItems="center" mb="$3">
+                <Box bg="#8b5cf620" borderRadius="$md" p="$2">
+                  <MaterialIcons name="swap-horiz" size={20} color="#8b5cf6" />
+                </Box>
+                <Text size="md" fontWeight="$bold" color="$text900">
+                  Type de mouvement
+                </Text>
+              </HStack>
+
+              <VStack space="md">
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Mouvement
+                  </Text>
+                  <Pressable
+                    onPress={() => setShowMouvementTypeSelectModal(true)}
+                    bg="$coolGray100"
+                    borderRadius="$md"
+                    p="$3"
+                    borderWidth={1}
+                    borderColor="$coolGray300"
+                  >
+                    <HStack justifyContent="space-between" alignItems="center">
+                      <Text color={mouvementFormData.type ? "$text900" : "$text400"}>
+                        {mouvementFormData.type === 'Autre' ? mouvementFormData.typeAutre || "Autre" : mouvementFormData.type || "Sélectionner un mouvement"}
+                      </Text>
+                      <ChevronDownIcon color="$text500" />
+                    </HStack>
+                  </Pressable>
+                </VStack>
+
+                {mouvementFormData.type === 'Autre' && (
+                  <VStack space="xs">
+                    <Text size="sm" color="$text700" fontWeight="$medium">
+                      Type de mouvement
+                    </Text>
+                    <Input variant="outline" size="md">
+                      <InputField
+                        placeholder="Entrer le type de mouvement"
+                        value={mouvementFormData.typeAutre}
+                        onChangeText={(value) => setMouvementFormData({ ...mouvementFormData, typeAutre: value })}
+                      />
+                    </Input>
+                  </VStack>
+                )}
+
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Date (JJ/MM/AAAA)
+                  </Text>
+                  <Input variant="outline" size="md">
+                    <InputField
+                      placeholder="JJ/MM/AAAA"
+                      value={mouvementFormData.date}
+                      onChangeText={(value) => setMouvementFormData({ ...mouvementFormData, date: value })}
+                    />
+                  </Input>
+                </VStack>
+
+                <VStack space="xs">
+                  <Text size="sm" color="$text700" fontWeight="$medium">
+                    Détails
+                  </Text>
+                  <Textarea size="md">
+                    <TextareaInput
+                      placeholder="Décrire les détails du mouvement..."
+                      value={mouvementFormData.details}
+                      onChangeText={(value) => setMouvementFormData({ ...mouvementFormData, details: value })}
+                      multiline
+                      numberOfLines={4}
+                    />
+                  </Textarea>
+                </VStack>
+              </VStack>
+            </Box>
+
+            <HStack space="md" mt="$2">
+              <Button
+                variant="outline"
+                flex={1}
+                borderColor="$coolGray300"
+                onPress={() => setShowMouvementModal(false)}
+              >
+                <ButtonText color="$text700">Annuler</ButtonText>
+              </Button>
+              <Button
+                bg="#8b5cf6"
+                flex={1}
+                onPress={() => {
+                  const type = mouvementFormData.type === 'Autre' ? mouvementFormData.typeAutre : mouvementFormData.type;
+                  console.log('Mouvement:', type, 'Date:', mouvementFormData.date, 'Détails:', mouvementFormData.details);
+                  setShowMouvementModal(false);
+                }}
+              >
+                <ButtonText>Enregistrer</ButtonText>
+              </Button>
+            </HStack>
+          </VStack>
+        </Box>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+<Modal
+  visible={showMouvementTypeSelectModal}
+  animationType="fade"
+  transparent={true}
+  onRequestClose={() => setShowMouvementTypeSelectModal(false)}
+>
+  <Box flex={1} bg="rgba(0,0,0,0.5)" justifyContent="center" alignItems="center">
+    <Box
+      bg="$white"
+      borderRadius="$lg"
+      p="$2"
+      width="80%"
+      maxHeight="60%"
+    >
+      <ScrollView>
+        {TYPES_MOUVEMENT.map((type) => (
+          <Pressable
+            key={type}
+            onPress={() => {
+              setMouvementFormData({ ...mouvementFormData, type });
+              setShowMouvementTypeSelectModal(false);
+            }}
+            p="$3"
+            borderBottomWidth={1}
+            borderBottomColor="$coolGray200"
+          >
+            <Text>{type}</Text>
+          </Pressable>
+        ))}
+        <Pressable
+          onPress={() => {
+            setMouvementFormData({ ...mouvementFormData, type: "Autre" });
+            setShowMouvementTypeSelectModal(false);
+          }}
+          p="$3"
+        >
+          <Text>Autre</Text>
+        </Pressable>
+      </ScrollView>
+    </Box>
+  </Box>
+</Modal>
+
 
       {/* Modal Historique */}
       <Modal
